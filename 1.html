@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>แอปกระจาย, Middleware และข้อมูลบนมือถือ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f7f3;--surf:#fff;--ink:#14202b;--mute:#53636f;--line:#d5ded8;
+  --g:#00863d;--gbg:#dff5e7;--b:#1d5fa8;--bbg:#dfeafa;--a:#a45a00;--abg:#fdebcf;
+  --soft:#e7f6ec;--btn:#00863d;--btnt:#fff;
+  --accent:var(--g);--accentbg:var(--gbg);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1713;--surf:#17211c;--ink:#e8f1eb;--mute:#9fb0a6;--line:#2a3a31;
+    --g:#4ed98a;--gbg:#173a27;--b:#7db3f0;--bbg:#18304d;--a:#f0b460;--abg:#45310f;
+    --soft:#122018;--btn:#00863d;--btnt:#fff;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg);
+  background-image:radial-gradient(var(--line) 1px,transparent 1px);
+  background-size:22px 22px;
+  color:var(--ink);
+  font:400 16.5px/1.65 "Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;
+  overflow:hidden;
+}
+h1,h2,h3{font-family:Prompt,"Noto Sans Thai","Leelawadee UI",sans-serif;line-height:1.3;margin:0;font-weight:500}
+button{font:inherit;color:inherit}
+.deck{height:100%;position:relative}
+.slide{
+  position:absolute;inset:0;display:none;flex-direction:column;justify-content:flex-start;
+  padding:clamp(18px,3.5vh,40px) clamp(18px,4vw,64px) 88px;
+  overflow:hidden;
+}
+.slide.on{display:flex;animation:fade .4s both}
+.hero.on{justify-content:center}
+.wrap{position:relative;z-index:1;max-width:860px;width:100%}
+.art{
+  position:absolute;z-index:1;right:4vw;top:46%;
+  width:clamp(148px,22vw,260px);height:auto;aspect-ratio:1;flex:none;
+  transform:translateY(-50%);
+  fill:none;stroke:var(--g);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
+  pointer-events:none;
+}
+.art.b{stroke:var(--b)}
+.art.a{stroke:var(--a)}
+.art .bg{fill:var(--gbg);stroke:none}
+.art.b .bg{fill:var(--bbg)}
+.art.a .bg{fill:var(--abg)}
+.art .fill{fill:var(--g);stroke:none}
+.art.b .fill{fill:var(--b)}
+.art.a .fill{fill:var(--a)}
+.slide.on .art *:not(.fill):not(.bg){stroke-dasharray:1;animation:line 1.5s ease both}
+.slide::after{
+  content:attr(data-n);position:absolute;left:1.5vw;bottom:72px;z-index:0;
+  font:800 clamp(4.5rem,14vw,10rem)/1 Prompt,sans-serif;color:var(--g);opacity:.07;pointer-events:none;
+}
+.dense::after{content:none}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none;background:var(--g);opacity:.28;animation:drift 14s ease-in-out infinite}
+.o1{width:38vmax;height:38vmax;right:-8vmax;top:-14vmax}
+.o2{width:24vmax;height:24vmax;left:-8vmax;bottom:-10vmax;opacity:.16;animation-delay:-6s}
+h1{font-size:clamp(1.8rem,4.6vw,3.3rem);font-weight:700;letter-spacing:-.02em;max-width:14em}
+.hero h1{
+  background:linear-gradient(110deg,var(--ink) 20%,var(--g));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+h2{font-size:clamp(1.45rem,3.2vw,2.15rem);margin-bottom:.25em}
+.sub{color:var(--mute);margin:.35em 0 0;max-width:40em}
+.who{margin-top:1.1em;color:var(--mute)}
+.who b{color:var(--ink);font-weight:600}
+.hint{margin-top:1.4em;color:var(--mute);font-size:.92rem}
+kbd{font:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;background:var(--surf)}
+.tag{display:inline-block;font-weight:600;font-size:.82rem;padding:4px 12px;border-radius:99px;background:var(--surf);border:1px solid var(--line);color:var(--ink)}
+.tag::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:var(--g)}
+.t2::before{background:var(--b)}
+.t3::before{background:var(--a)}
+.quote{margin:14px 0 0;padding:12px 16px;border-radius:14px;background:var(--gbg);font-weight:600}
+.s2 .quote{background:var(--bbg)}
+.s3 .quote{background:var(--abg)}
+.grid{display:grid;gap:12px;margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.stack{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.card{
+  --accent:var(--g);--accentbg:var(--gbg);
+  position:relative;overflow:hidden;text-align:left;width:100%;
+  background:var(--surf);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--accent);
+  border-radius:16px;padding:12px 14px;cursor:pointer;
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+.card.c2{--accent:var(--b);--accentbg:var(--bbg)}
+.card.c3{--accent:var(--a);--accentbg:var(--abg)}
+.card > *{position:relative}
+.card::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(240px circle at var(--mx,50%) var(--my,0%),var(--accentbg),transparent 70%);
+}
+.card:hover{border-color:var(--accent);box-shadow:0 10px 24px -18px var(--accent)}
+.card:hover::before{opacity:1}
+.grid .card:hover{transform:translateY(-3px)}
+.card:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.card-h{display:flex;align-items:center;gap:8px}
+.card b,.ttl{font-weight:600}
+.ttl em,.em{font-style:normal;font-weight:400;color:var(--mute)}
+.plus{
+  margin-left:auto;width:26px;height:26px;flex:none;display:grid;place-items:center;
+  border:1px solid var(--line);border-radius:50%;background:var(--bg);transition:transform .25s,color .25s,border-color .25s;
+}
+.card[aria-expanded="true"]{border-color:var(--accent)}
+.card[aria-expanded="true"] .plus{transform:rotate(45deg);color:var(--accent);border-color:var(--accent)}
+.teaser{display:block;color:var(--mute);font-size:.92rem;margin-top:2px}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.more-in{overflow:hidden;min-height:0;color:var(--ink)}
+.card[aria-expanded="true"] .more{grid-template-rows:1fr}
+.card[aria-expanded="true"] .more-in{padding-top:8px}
+.card ul{margin:8px 0 0;padding-left:18px}
+.card li{margin:1px 0}
+.tier{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
+.node{
+  flex:1 1 140px;text-align:center;background:var(--surf);border:1px solid var(--line);
+  border-radius:16px;padding:14px 10px;
+}
+.node b{display:block}
+.node span{color:var(--mute);font-size:.9rem}
+.arrow{color:var(--g);font-size:22px;padding:0 2px}
+.ico{width:40px;height:40px;stroke:var(--g);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ico .fill{fill:var(--g);stroke:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip,button.chip{
+  border:1px solid var(--line);background:var(--surf);color:var(--ink);
+  border-radius:99px;padding:7px 14px;cursor:pointer;
+}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.flow div{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:600;font-size:.92rem}
+.flow small{display:block;font-weight:400;color:var(--mute)}
+.flow .arr{color:var(--b);font-size:1.2rem}
+.stage{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:10px;margin-top:12px;align-items:start}
+.col{display:flex;flex-direction:column;gap:8px}
+.col > small{color:var(--mute);text-align:center}
+.svcs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.n{
+  border:1px solid var(--line);border-radius:14px;padding:8px 10px;text-align:center;
+  background:var(--surf);font-size:.92rem;font-weight:600;opacity:.5;
+  transition:transform .25s,background .25s,border-color .25s,opacity .25s;
+}
+.n em{display:block;font-style:normal;font-weight:400;font-size:.78rem;color:var(--mute)}
+.n.on{opacity:1;border-color:var(--g);background:var(--gbg);transform:scale(1.03)}
+.n.mid.on{border-color:var(--b);background:var(--bbg)}
+.n.dev.on{border-color:var(--a);background:var(--abg)}
+#s-notify{grid-column:1 / -1}
+.panel{margin-top:12px;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:12px 14px;min-height:104px}
+.panel h3{font-size:1.05rem;margin:6px 0}
+.panel p{margin:0}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.dots{display:flex;gap:6px;margin-left:auto}
+.note{color:var(--mute);font-size:.88rem;margin-top:10px}
+.opts{display:grid;gap:8px;margin-top:12px}
+button.opt{width:100%;text-align:left;background:var(--surf);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+button.opt:hover{border-color:var(--ink)}
+button.opt.ok{background:var(--gbg);border-color:var(--g)}
+button.opt.no{background:var(--abg);border-color:var(--a)}
+.fb{min-height:1.5em;color:var(--mute);margin:8px 0 0}
+#score{font:700 1.25rem Prompt,sans-serif;margin:4px 0 0}
+.src{margin-top:16px;color:var(--mute);font-size:.88rem}
+.src a{color:var(--g)}
+.bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:12px;
+  padding:12px clamp(14px,3vw,36px) calc(12px + env(safe-area-inset-bottom));
+  background:var(--bg);border-top:1px solid var(--line);
+}
+.brand{font:700 1rem Prompt,sans-serif;color:var(--g);white-space:nowrap}
+.prog{flex:1;height:3px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--g);box-shadow:0 0 10px var(--g);transition:width .3s}
+.cnt{color:var(--mute);min-width:3.2em;text-align:center;font-size:.9rem}
+.bar button,.ctl button{border:1px solid var(--line);background:var(--surf);border-radius:99px;padding:8px 16px;min-height:44px;cursor:pointer}
+#next,#gnext,#qnext{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+button.ghost,#prev,#gprev,#qprev,#qreset{background:transparent}
+button:focus-visible,.chip:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.dots button{width:34px;min-height:34px;padding:0;border-radius:50%;background:transparent;color:var(--ink)}
+.dots button[aria-current="true"]{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+.slide.on .tag,.slide.on h1,.slide.on h2,.slide.on .sub,.slide.on .who,.slide.on .card,
+.slide.on .node,.slide.on .quote,.slide.on .flow div,.slide.on .n,.slide.on .chip,.slide.on .hint{
+  animation:rise .6s cubic-bezier(.2,.7,.2,1) backwards;
+  animation-delay:calc(var(--d,0) * 60ms);
+}
+.hero .chip{animation:rise .6s cubic-bezier(.2,.7,.2,1) backwards,float 5.5s ease-in-out infinite;animation-delay:calc(var(--d,0) * 60ms),calc(var(--d,0) * .35s)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes float{50%{transform:translateY(-6px)}}
+@keyframes drift{50%{transform:translate(36px,-24px) scale(1.08)}}
+@media (min-width:980px){
+  .slide{padding-right:300px}
+  .dense{padding-right:clamp(18px,4vw,56px)}
+  .dense .art{width:112px;top:14px;right:14px;transform:none}
+}
+@media (max-width:979px){
+  .art,.dense .art{top:12px;right:12px;width:92px;transform:none}
+  .wrap{padding-right:100px}
+  .slide,.dense{padding-right:16px}
+}
+@media (max-width:700px){
+  .stage{grid-template-columns:1fr}
+  .arrow{display:none}
+  .wrap{padding-right:0}
+  .art,.dense .art{width:72px}
+}
+@media (max-width:560px){.brand{display:none}}
+@media (max-height:700px){.hero.on{justify-content:flex-start}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<section class="slide hero on" data-n="01">
+  <div class="orb o1"></div><div class="orb o2"></div>
+  <svg class="art" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="46" r="24"/><circle cx="46" cy="150" r="24"/><circle cx="154" cy="150" r="24"/>
+    <path d="M88 64 L60 128"/><path d="M112 64 L140 128"/><path d="M70 150 H130"/>
+    <path d="M100 34 v24 M88 46 h24"/><path d="M46 138 v24 M34 150 h24"/><path d="M154 138 v24 M142 150 h24"/>
+  </svg>
+  <div class="wrap">
+    <span class="tag">ศึกษา 3 หัวข้อ</span>
+    <h1>เมื่อแอปเดียวทำงานบนหลายเครื่อง</h1>
+    <p class="sub">แอปกระจาย, โปรแกรมตัวกลางเชื่อมต่อ และข้อมูลบนมือถือ ดูพร้อมกันผ่านหนึ่งออเดอร์ของ Grab</p>
+    <p class="who">นำเสนอโดย <b>นายจักรพันธ์ ชินโสภา</b><br>เสนอ <b>อาจารย์ชญานิตย์ ภาสว่าง</b> · วิทยาลัยอาชีวศึกษาขอนแก่น</p>
+    <div class="chips">
+      <button type="button" class="chip" data-go="2">1 แอปกระจาย</button>
+      <button type="button" class="chip" data-go="4">2 Middleware</button>
+      <button type="button" class="chip" data-go="6">3 ข้อมูลบนมือถือ</button>
+    </div>
+    <p class="hint">กด <kbd>→</kbd> เพื่อเริ่ม · คลิกการ์ดเพื่อขยาย · กด <kbd>F</kbd> เต็มจอ</p>
+  </div>
+</section>
+
+<section class="slide" data-n="02">
+  <svg class="art" viewBox="0 0 200 200" aria-hidden="true">
+    <rect x="36" y="28" width="128" height="40" rx="10"/>
+    <rect x="36" y="80" width="128" height="40" rx="10"/>
+    <rect x="36" y="132" width="128" height="40" rx="10"/>
+    <path d="M54 48 h36"/><path d="M54 100 h70"/><path d="M54 152 h48"/>
+  </svg>
+  <div class="wrap">
+    <span class="tag">ภาพรวม</span>
+    <h2>สามหัวข้อที่ใบงานสั่งให้ศึกษา</h2>
+    <p class="sub">คลิกการ์ดเพื่ออ่านความหมายตามใบงาน</p>
+    <div class="grid">
+      <div class="card c1" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><span class="tag t1">หัวข้อ 1</span><span class="plus" aria-hidden="true">+</span></div>
+        <b>โปรแกรมประยุกต์ชนิดกระจาย</b>
+        <div class="more"><div class="more-in">โปรแกรมที่ทำงานร่วมกันผ่านอุปกรณ์หลายเครื่อง โดยแต่ละเครื่องอาจรับผิดชอบงานคนละส่วน</div></div>
+      </div>
+      <div class="card c2" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><span class="tag t2">หัวข้อ 2</span><span class="plus" aria-hidden="true">+</span></div>
+        <b>โปรแกรมตัวกลางเชื่อมต่อ</b>
+        <div class="more"><div class="more-in">เปรียบเสมือนล่ามหรือสะพานเชื่อม ทำให้โปรแกรมต่าง ๆ ติดต่อและทำงานร่วมกันได้</div></div>
+      </div>
+      <div class="card c3" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><span class="tag t3">หัวข้อ 3</span><span class="plus" aria-hidden="true">+</span></div>
+        <b>การจัดการข้อมูลในชุดอุปกรณ์เคลื่อนที่</b>
+        <div class="more"><div class="more-in">การดูแลข้อมูลในอุปกรณ์เคลื่อนที่ให้เป็นระเบียบ ปลอดภัย และสามารถเรียกใช้งานได้</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide s1" data-n="03">
+  <svg class="art" viewBox="0 0 200 200" aria-hidden="true">
+    <rect x="28" y="24" width="144" height="40" rx="8"/>
+    <rect x="28" y="80" width="144" height="40" rx="8"/>
+    <rect x="28" y="136" width="144" height="40" rx="8"/>
+    <path d="M100 64 v16"/><path d="M100 120 v16"/>
+    <circle class="fill" cx="48" cy="44" r="4"/><circle class="fill" cx="48" cy="100" r="4"/><circle class="fill" cx="48" cy="156" r="4"/>
+  </svg>
+  <div class="wrap">
+    <span class="tag t1">หัวข้อ 1</span>
+    <h2>โปรแกรมประยุกต์ชนิดกระจาย</h2>
+    <p class="quote">โปรแกรมที่ทำงานร่วมกันผ่านอุปกรณ์หลายเครื่อง โดยแต่ละเครื่องอาจรับผิดชอบงานคนละส่วน</p>
+    <div class="tier" aria-label="โครงสร้าง 3 ส่วน">
+      <div class="node">
+        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="10" width="32" height="22" rx="3"/><path d="M16 38h16M24 32v6"/></svg>
+        <b>Client</b><span>แสดงผลให้ผู้ใช้</span>
+      </div>
+      <span class="arrow" aria-hidden="true">⇄</span>
+      <div class="node">
+        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="8" width="28" height="10" rx="2"/><rect x="10" y="20" width="28" height="10" rx="2"/><rect x="10" y="32" width="28" height="10" rx="2"/><circle class="fill" cx="16" cy="13" r="1.6"/><circle class="fill" cx="16" cy="25" r="1.6"/><circle class="fill" cx="16" cy="37" r="1.6"/></svg>
+        <b>Application Server</b><span>ประมวลผลตรรกะ</span>
+      </div>
+      <span class="arrow" aria-hidden="true">⇄</span>
+      <div class="node">
+        <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="14" rx="12" ry="6"/><path d="M12 14v16c0 4 5 8 12 8s12-4 12-8V14"/><path d="M12 22c0 4 5 7 12 7s12-3 12-7"/></svg>
+        <b>Database Server</b><span>จัดเก็บข้อมูล</span>
+      </div>
+    </div>
+    <p class="sub">ผู้ใช้เห็นแค่แอป แต่ข้างหลังมีเครื่องประมวลผลและเครื่องเก็บข้อมูลแยกกัน</p>
+  </div>
+</section>
+
+<section class="slide s1" data-n="04">
+  <svg class="art" viewBox="0 0 200 200" aria-hidden="true">
+    <path d="M100 28 L160 54 V104 c0 36-26 58-60 72 c-34-14-60-36-60-72 V54 Z"/>
+    <path d="M74 104 l18 18 34-40"/>
+  </svg>
+  <div class="wrap">
+    <span class="tag t1">หัวข้อ 1</span>
+    <h2>ข้อดี ข้อจำกัด และตัวอย่าง</h2>
+    <p class="sub">คลิกการ์ดเพื่อดูตัวอย่างในชีวิตจริง</p>
+    <div class="grid">
+      <div class="card c1" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><b>ข้อดี</b><span class="plus" aria-hidden="true">+</span></div>
+        <ul>
+          <li>ขยายระบบได้ง่าย</li>
+          <li>เครื่องหนึ่งล่ม ระบบยังทำงานต่อได้</li>
+          <li>กระจายภาระงาน ทำงานเร็วขึ้น</li>
+        </ul>
+        <div class="more"><div class="more-in">เช่น K PLUS, SCB Easy, ระบบจองตั๋วที่คนนับพันจองพร้อมกัน และ Google Classroom ที่เครื่องนักเรียน เครื่องอาจารย์ และเซิร์ฟเวอร์ทำงานร่วมกัน</div></div>
+      </div>
+      <div class="card c3" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><b>ข้อจำกัด</b><span class="plus" aria-hidden="true">+</span></div>
+        <ul>
+          <li>ออกแบบและดูแลซับซ้อน</li>
+          <li>พึ่งพาเครือข่ายอินเทอร์เน็ต</li>
+          <li>รักษาความปลอดภัยยากขึ้น</li>
+        </ul>
+        <div class="more"><div class="more-in">เน็ตขาดแล้วแอปที่ต้องถามเซิร์ฟเวอร์จะใช้ต่อไม่ได้ และต้องคุมสิทธิ์ทุกจุดที่เครื่องเชื่อมถึงกัน</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide s2" data-n="05">
+  <svg class="art b" viewBox="0 0 200 200" aria-hidden="true">
+    <path d="M24 150 h152"/>
+    <path d="M40 150 V108"/><path d="M160 150 V108"/><path d="M40 108 H160"/>
+    <path d="M36 150 Q100 36 164 150"/>
+    <circle cx="70" cy="92" r="8"/><circle cx="130" cy="92" r="8"/>
+  </svg>
+  <div class="wrap">
+    <span class="tag t2">หัวข้อ 2</span>
+    <h2>โปรแกรมตัวกลางเชื่อมต่อ (Middleware)</h2>
+    <p class="quote">เปรียบเสมือนล่ามหรือสะพานเชื่อม ทำให้โปรแกรมต่าง ๆ ติดต่อและทำงานร่วมกันได้</p>
+    <p class="sub">แม้เขียนด้วยภาษา แพลตฟอร์ม หรือระบบที่ต่างกัน โปรแกรมสองฝั่งไม่ต้องรู้รายละเอียดของอีกฝั่ง เหมือนล่ามในที่ประชุม</p>
+    <div class="chips" aria-label="หน้าที่หลัก">
+      <span class="chip" style="cursor:default">แปลงรูปแบบข้อมูล</span>
+      <span class="chip" style="cursor:default">จัดการการสื่อสาร</span>
+      <span class="chip" style="cursor:default">ตรวจสิทธิ์และความปลอดภัย</span>
+      <span class="chip" style="cursor:default">จัดการธุรกรรม</span>
+    </div>
+    <div class="flow" aria-label="ตัวอย่างการไหลของคำขอ">
+      <div>แอป<small>GET /products</small></div><span class="arr" aria-hidden="true">→</span>
+      <div>API<small>ตรวจสิทธิ์</small></div><span class="arr" aria-hidden="true">→</span>
+      <div>ฐานข้อมูล<small>ดึงข้อมูล</small></div><span class="arr" aria-hidden="true">→</span>
+      <div>แอป<small>ได้ JSON</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide s2" data-n="06">
+  <svg class="art b" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="16"/>
+    <path d="M100 84 V36"/><path d="M116 100 H164"/><path d="M100 116 V164"/><path d="M84 100 H36"/>
+    <circle cx="100" cy="28" r="10"/><circle cx="172" cy="100" r="10"/><circle cx="100" cy="172" r="10"/><circle cx="28" cy="100" r="10"/>
+  </svg>
+  <div class="wrap">
+    <span class="tag t2">หัวข้อ 2</span>
+    <h2>ประเภทของ Middleware</h2>
+    <p class="sub">คลิกการ์ดเพื่อดูว่าประเภทนั้นใช้ทำอะไร</p>
+    <div class="stack">
+      <div class="card c2" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><span class="ttl">API / Web Service <em>REST API</em></span><span class="plus" aria-hidden="true">+</span></div>
+        <div class="more"><div class="more-in">แอปขอข้อมูลจากหลังบ้านโดยไม่ต้องรู้โครงสร้างฐานข้อมูล เช่น ส่ง GET /products แล้วได้ JSON กลับมา</div></div>
+      </div>
+      <div class="card c2" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><span class="ttl">Message Queue <em>RabbitMQ, Kafka</em></span><span class="plus" aria-hidden="true">+</span></div>
+        <div class="more"><div class="more-in">ส่งข้อความระหว่างระบบ ข้อความไม่หายแม้ปลายทางช้า Grab ใช้ Kafka ส่งเหตุการณ์ออเดอร์ระหว่างบริการ</div></div>
+      </div>
+      <div class="card c2" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><span class="ttl">Database Middleware <em>ODBC, JDBC</em></span><span class="plus" aria-hidden="true">+</span></div>
+        <div class="more"><div class="more-in">ต่อฐานข้อมูลหลายชนิดด้วยชุดคำสั่งเดียว โปรแกรมไม่ต้องเขียนคนละแบบสำหรับแต่ละฐานข้อมูล</div></div>
+      </div>
+      <div class="card c2" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><span class="ttl">Payment Gateway <em>PromptPay, Omise, Stripe</em></span><span class="plus" aria-hidden="true">+</span></div>
+        <div class="more"><div class="more-in">ตัวกลางระหว่างร้านค้ากับธนาคารหลายแห่ง ร้านไม่ต้องเชื่อมทุกธนาคารเอง</div></div>
+      </div>
+      <div class="card c2" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><span class="ttl">Object Request Broker <em>CORBA</em></span><span class="plus" aria-hidden="true">+</span></div>
+        <div class="more"><div class="more-in">ให้ออบเจกต์ต่างระบบเรียกใช้งานกัน โปรแกรมคนละภาษาเรียกฟังก์ชันของกันและกันได้</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide s3" data-n="07">
+  <svg class="art a" viewBox="0 0 200 200" aria-hidden="true">
+    <rect x="58" y="22" width="84" height="156" rx="14"/>
+    <circle cx="100" cy="158" r="6"/>
+    <path d="M76 48 h48"/><path d="M76 66 h48"/><path d="M76 84 h30"/>
+    <rect x="76" y="100" width="48" height="30" rx="4"/>
+  </svg>
+  <div class="wrap">
+    <span class="tag t3">หัวข้อ 3</span>
+    <h2>การจัดการข้อมูลในชุดอุปกรณ์เคลื่อนที่</h2>
+    <p class="quote">การดูแลข้อมูลในอุปกรณ์เคลื่อนที่ให้เป็นระเบียบ ปลอดภัย และสามารถเรียกใช้งานได้</p>
+    <div class="stack">
+      <div class="card c3" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><span class="ttl">1. การจัดเก็บ</span><span class="plus" aria-hidden="true">+</span></div>
+        <span class="teaser">SQLite, Room, Realm, Shared Preferences, ไฟล์ในเครื่อง</span>
+        <div class="more"><div class="more-in">แอปจดโน้ตปิดแล้วเปิดใหม่ ข้อมูลยังอยู่</div></div>
+      </div>
+      <div class="card c3" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><span class="ttl">2. การซิงค์ข้อมูล</span><span class="plus" aria-hidden="true">+</span></div>
+        <span class="teaser">Firebase, iCloud, Google Drive รองรับโหมดออฟไลน์</span>
+        <div class="more"><div class="more-in">ถ่ายรูปตอนไม่มีเน็ต พอต่อ Wi-Fi แล้วอัปโหลดเอง</div></div>
+      </div>
+      <div class="card c3" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><span class="ttl">3. ความปลอดภัย</span><span class="plus" aria-hidden="true">+</span></div>
+        <span class="teaser">เข้ารหัส, PIN, ลายนิ้วมือ, แยกสิทธิ์ของแต่ละแอป</span>
+        <div class="more"><div class="more-in">แอปธนาคารต้องสแกนนิ้วก่อนเข้าดูยอด</div></div>
+      </div>
+      <div class="card c3" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><span class="ttl">4. การสำรองและกู้คืน</span><span class="plus" aria-hidden="true">+</span></div>
+        <span class="teaser">Backup ขึ้นคลาวด์, Remote Wipe เมื่อเครื่องหาย</span>
+        <div class="more"><div class="more-in">เปลี่ยนเครื่องแล้วกู้แชตจาก iCloud หรือ Google Drive ได้</div></div>
+      </div>
+      <div class="card c3" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><span class="ttl">5. การเรียกใช้</span><span class="plus" aria-hidden="true">+</span></div>
+        <span class="teaser">ค้นหา จัดหมวดหมู่ ทำดัชนีเพื่อดึงข้อมูลเร็ว</span>
+        <div class="more"><div class="more-in">ค้นหา “แมว” ใน Google Photos แล้วเจอทันที</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-n="08">
+  <svg class="art" viewBox="0 0 200 200" aria-hidden="true">
+    <path d="M100 24 c-26 0-46 20-46 46 0 34 46 78 46 78 s46-44 46-78 c0-26-20-46-46-46z"/>
+    <circle cx="100" cy="70" r="14"/>
+    <path d="M28 168 c28-16 48-36 72-36"/>
+  </svg>
+  <div class="wrap">
+    <span class="tag">กรณีศึกษา</span>
+    <h2>Grab: 1 ออเดอร์ ผ่านอะไรบ้าง</h2>
+    <p class="sub">กด “ขั้นต่อไป” แผนภาพจะไฮไลต์ส่วนที่ทำงาน และบอกว่าเกี่ยวกับหัวข้อไหน</p>
+    <div class="stage" aria-label="แผนภาพการทำงานของ Grab">
+      <div class="col"><small>อุปกรณ์</small>
+        <div class="n dev" id="n-c">มือถือลูกค้า<em>เก็บตะกร้าและที่อยู่</em></div>
+        <div class="n dev" id="n-r">มือถือไรเดอร์<em>ส่งตำแหน่ง GPS</em></div>
+      </div>
+      <div class="col"><small>ตัวกลาง</small>
+        <div class="n mid" id="n-gw">API Gateway<em>ตรวจสิทธิ์ ส่งต่อคำขอ</em></div>
+        <div class="n mid" id="n-k">Kafka + Service Mesh<em>ส่งเหตุการณ์ระหว่างบริการ</em></div>
+      </div>
+      <div class="col"><small>บริการย่อยหลังบ้าน</small>
+        <div class="svcs">
+          <div class="n" id="s-order">บริการออเดอร์</div>
+          <div class="n" id="s-rest">บริการร้านอาหาร</div>
+          <div class="n" id="s-pay">บริการชำระเงิน</div>
+          <div class="n" id="s-match">จับคู่ไรเดอร์</div>
+          <div class="n" id="s-notify">บริการแจ้งเตือน</div>
+        </div>
+      </div>
+    </div>
+    <div class="panel" aria-live="polite">
+      <div id="ptags"></div>
+      <h3 id="ptitle"></h3>
+      <p id="ptext"></p>
+    </div>
+    <div class="ctl">
+      <button type="button" class="ghost" id="gprev">ย้อนกลับ</button>
+      <button type="button" id="gnext">ขั้นต่อไป</button>
+      <div class="dots" id="dots"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dense" data-n="09">
+  <svg class="art" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="16"/>
+    <circle cx="46" cy="58" r="12"/><circle cx="154" cy="58" r="12"/>
+    <circle cx="46" cy="146" r="12"/><circle cx="154" cy="146" r="12"/>
+    <path d="M86 92 L56 68 M114 92 L144 68 M86 108 L56 136 M114 108 L144 136"/>
+    <path d="M58 58 H142 M58 146 H142"/>
+  </svg>
+  <div class="wrap">
+    <span class="tag">กรณีศึกษา</span>
+    <h2>ทำไม Grab ถึงออกแบบแบบนี้</h2>
+    <p class="sub">คลิกการ์ดเพื่อดูรายละเอียดจากทีมวิศวกร</p>
+    <div class="grid">
+      <div class="card c1" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><b>ภาษาและโครงข่ายบริการ</b><span class="plus" aria-hidden="true">+</span></div>
+        <span class="teaser">Go เป็นภาษาหลักหลังบ้าน · Service Mesh จาก Consul สู่ Istio</span>
+        <div class="more"><div class="more-in">Grab-Kit เป็นชุดเครื่องมือภายในที่ทีมใช้สร้างบริการเหล่านี้ให้คุยกันในรูปแบบเดียวกัน</div></div>
+      </div>
+      <div class="card c2" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><b>คิวเหตุการณ์ Kafka</b><span class="plus" aria-hidden="true">+</span></div>
+        <span class="teaser">มากกว่า 300,000 ล้านเหตุการณ์ต่อสัปดาห์</span>
+        <div class="more"><div class="more-in">เหตุการณ์เช่น “ออเดอร์ใหม่” เข้าคิว บริการไหนตามไม่ทัน ข้อความยังรออยู่ในคิว</div></div>
+      </div>
+      <div class="card c1" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><b>แยกส่วนได้ ขยายเฉพาะจุด</b><span class="plus" aria-hidden="true">+</span></div>
+        <span class="teaser">บริการหนึ่งมีปัญหา ระบบอื่นยังทำงาน</span>
+        <div class="more"><div class="more-in">ช่วงมื้อเที่ยงคนสั่งพร้อมกัน ระบบขยายเฉพาะบริการจับคู่ไรเดอร์ โดยไม่ต้องขยายทั้งระบบ</div></div>
+      </div>
+      <div class="card c3" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><b>มือถือเมื่อเน็ตไม่เสถียร</b><span class="plus" aria-hidden="true">+</span></div>
+        <span class="teaser">เก็บในเครื่องก่อน แล้วซิงค์เมื่อออนไลน์</span>
+        <div class="more"><div class="more-in">ตะกร้าและที่อยู่ยังอยู่ เปิดแอปมาสั่งต่อได้ แม้สัญญาณหลุดชั่วคราว</div></div>
+      </div>
+    </div>
+    <p class="note">ชื่อบริการย่อยและลำดับ 6 ขั้นตอนเป็นแบบจำลองเพื่อการเรียน ไม่ใช่โครงสร้างภายในทั้งหมดของ Grab</p>
+  </div>
+</section>
+
+<section class="slide" data-n="10">
+  <svg class="art" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="64"/>
+    <path d="M68 104 l22 22 44-50"/>
+  </svg>
+  <div class="wrap">
+    <span class="tag">สรุป</span>
+    <h2>สามส่วนทำงานด้วยกันทั้งออเดอร์</h2>
+    <p class="sub">แอปกระจายต้องมีตัวกลางคุยกัน และข้อมูลบนมือถือต้องซิงค์ได้แม้เน็ตหลุด</p>
+    <div class="grid">
+      <div class="card c1" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><span class="tag t1">1 แอปกระจาย</span><span class="plus" aria-hidden="true">+</span></div>
+        <span class="teaser">แบ่งงานกันทำหลายเครื่อง</span>
+        <div class="more"><div class="more-in">ตอนสั่ง Grab บริการออเดอร์ ร้านอาหาร ชำระเงิน จับคู่ไรเดอร์ และแจ้งเตือน แยกกันทำงาน</div></div>
+      </div>
+      <div class="card c2" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><span class="tag t2">2 Middleware</span><span class="plus" aria-hidden="true">+</span></div>
+        <span class="teaser">สะพานที่ทำให้ระบบต่างกันคุยกันได้</span>
+        <div class="more"><div class="more-in">API Gateway รับคำขอจากแอป Kafka ส่งเหตุการณ์ต่อไปยังบริการที่เกี่ยวข้อง</div></div>
+      </div>
+      <div class="card c3" role="button" tabindex="0" aria-expanded="false">
+        <div class="card-h"><span class="tag t3">3 ข้อมูลบนมือถือ</span><span class="plus" aria-hidden="true">+</span></div>
+        <span class="teaser">เป็นระเบียบ ปลอดภัย และเรียกใช้ได้</span>
+        <div class="more"><div class="more-in">ตะกร้า ที่อยู่ และประวัติออเดอร์ถูกเก็บในเครื่อง แล้วซิงค์สถานะล่าสุดกลับมาที่หน้าจอ</div></div>
+      </div>
+    </div>
+    <p class="who">ขอบคุณครับ · <b>นายจักรพันธ์ ชินโสภา</b><br>เสนอ <b>อาจารย์ชญานิตย์ ภาสว่าง</b> · วิทยาลัยอาชีวศึกษาขอนแก่น</p>
+    <p class="src">แหล่งอ้างอิง: บล็อกวิศวกรรมของ Grab ที่ engineering.grab.com บทความ Plumbing at Scale, Grab’s service mesh evolution และ Introducing Grab-Kit</p>
+  </div>
+</section>
+
+<section class="slide dense" data-n="11" id="quiz">
+  <svg class="art" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="64"/>
+    <path d="M86 86 a16 16 0 1 1 20 18 c-8 6-8 10-8 20"/>
+    <circle class="fill" cx="100" cy="146" r="4"/>
+  </svg>
+  <div class="wrap">
+    <span class="tag">แบบทดสอบ</span>
+    <h2>ทดสอบความเข้าใจ</h2>
+    <p class="sub" id="qq"></p>
+    <h3 id="qtext"></h3>
+    <div class="opts" id="opts"></div>
+    <p class="fb" id="fb" aria-live="polite"></p>
+    <p id="score" aria-live="polite"></p>
+    <div class="ctl">
+      <button type="button" class="ghost" id="qprev">ข้อก่อน</button>
+      <button type="button" id="qnext">ข้อถัดไป</button>
+      <button type="button" class="ghost" id="qreset">เริ่มทำใหม่</button>
+    </div>
+  </div>
+</section>
+
+</main>
+<nav class="bar" aria-label="ควบคุมการนำเสนอ">
+  <span class="brand">Grab Study</span>
+  <button type="button" id="prev">ก่อนหน้า</button>
+  <div class="prog" aria-hidden="true"><i id="pg"></i></div>
+  <span class="cnt" id="cnt" aria-live="polite"></span>
+  <button type="button" id="next">ถัดไป</button>
+</nav>
+<script>
+var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+var index = 0;
+
+function go(n) {
+  if (n >= slides.length) n = 0;
+  index = Math.max(0, Math.min(slides.length - 1, n));
+  var el = slides[index];
+  Array.prototype.forEach.call(el.querySelectorAll(".tag,h1,h2,.sub,.who,.card,.node,.quote,.flow div,.n,.chip,.hint"), function (node, j) {
+    node.style.setProperty("--d", j);
+  });
+  slides.forEach(function (s) { s.classList.remove("on"); });
+  void el.offsetWidth;
+  el.classList.add("on");
+  el.scrollTop = 0;
+  document.getElementById("pg").style.width = ((index + 1) / slides.length * 100) + "%";
+  document.getElementById("cnt").textContent = (index + 1) + " / " + slides.length;
+  document.getElementById("prev").disabled = index === 0;
+  document.getElementById("next").textContent = index === slides.length - 1 ? "เริ่มใหม่" : "ถัดไป";
+}
+
+document.getElementById("next").onclick = function () { go(index === slides.length - 1 ? 0 : index + 1); };
+document.getElementById("prev").onclick = function () { go(index - 1); };
+Array.prototype.forEach.call(document.querySelectorAll("[data-go]"), function (el) {
+  el.addEventListener("click", function () { go(Number(el.dataset.go)); });
+});
+
+Array.prototype.forEach.call(document.querySelectorAll(".card"), function (card) {
+  function toggle() {
+    var open = card.getAttribute("aria-expanded") === "true";
+    card.setAttribute("aria-expanded", open ? "false" : "true");
+  }
+  card.addEventListener("click", toggle);
+  card.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); toggle(); }
+  });
+});
+
+document.addEventListener("mousemove", function (e) {
+  var b = e.target.closest && e.target.closest(".card");
+  if (!b) return;
+  var r = b.getBoundingClientRect();
+  b.style.setProperty("--mx", (e.clientX - r.left) + "px");
+  b.style.setProperty("--my", (e.clientY - r.top) + "px");
+});
+
+document.addEventListener("keydown", function (e) {
+  var typing = e.target.closest && e.target.closest("button,a,input,[role='button']");
+  if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(index + 1); }
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(index - 1); }
+  else if (e.key === "Home") { e.preventDefault(); go(0); }
+  else if (e.key === "End") { e.preventDefault(); go(slides.length - 1); }
+  else if (e.key === " " && !typing) { e.preventDefault(); go(index + 1); }
+  else if (e.key === "f" || e.key === "F") {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+  }
+});
+
+var x0 = null;
+document.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, {passive: true});
+document.addEventListener("touchend", function (e) {
+  if (x0 === null) return;
+  var d = e.changedTouches[0].clientX - x0;
+  if (Math.abs(d) > 60) go(index + (d < 0 ? 1 : -1));
+  x0 = null;
+});
+
+var T = {1: ["t1", "1 แอปกระจาย"], 2: ["t2", "2 Middleware"], 3: ["t3", "3 ข้อมูลบนมือถือ"]};
+var steps = [
+  {n: ["n-c"], g: [3], t: "ลูกค้ากดสั่งในแอป", x: "แอปรวบรวมรายการอาหาร ที่อยู่ส่ง และวิธีชำระเงิน ข้อมูลตะกร้าและที่อยู่เดิมถูกเก็บในเครื่อง เปิดแอปมาใช้ต่อได้ทันที"},
+  {n: ["n-c", "n-gw"], g: [2], t: "คำขอผ่าน API Gateway", x: "คำขอวิ่งไปถึงจุดรับกลาง ซึ่งตรวจว่าผู้ใช้ล็อกอินแล้ว แล้วส่งต่อไปยังบริการที่เกี่ยวข้อง นี่คือบทบาทตัวกลางที่แปลและส่งต่อคำขอ"},
+  {n: ["s-order", "s-rest", "s-pay", "s-match", "s-notify"], g: [1], t: "บริการย่อยทำงานคนละหน้าที่", x: "ออเดอร์ ร้านอาหาร ชำระเงิน จับคู่ไรเดอร์ และแจ้งเตือน แยกกันทำงาน อาจอยู่คนละเซิร์ฟเวอร์ และขยายเฉพาะส่วนที่คนใช้หนักได้"},
+  {n: ["n-k", "s-order", "s-rest", "s-pay"], g: [2], t: "บริการคุยกันผ่านตัวกลาง", x: "บริการส่งเหตุการณ์ เช่น ออเดอร์ใหม่ ผ่าน Kafka และมี Service Mesh ช่วยจัดการการสื่อสาร ถ้าบริการใดตามไม่ทัน ข้อความยังรออยู่ในคิว"},
+  {n: ["s-match", "n-r"], g: [1, 3], t: "ไรเดอร์รับงาน", x: "บริการจับคู่ส่งงานไปมือถือไรเดอร์ที่อยู่ใกล้ ไรเดอร์กดรับ แล้วมือถือส่งตำแหน่ง GPS กลับมาเรื่อย ๆ"},
+  {n: ["s-notify", "n-c"], g: [3], t: "อัปเดตสถานะกลับมาที่มือถือ", x: "เมื่อสถานะเปลี่ยน ร้านรับออเดอร์ กำลังทำ กำลังส่ง หรือส่งสำเร็จ แอปซิงค์สถานะล่าสุดและเก็บประวัติออเดอร์ไว้ให้ดูภายหลัง"}
+];
+var cur = 0;
+var nodes = document.querySelectorAll(".n");
+function showStep(i) {
+  cur = i;
+  var s = steps[i];
+  Array.prototype.forEach.call(nodes, function (e) { e.classList.remove("on"); });
+  s.n.forEach(function (id) { document.getElementById(id).classList.add("on"); });
+  document.getElementById("ptags").innerHTML = s.g.map(function (k) {
+    return '<span class="tag ' + T[k][0] + '">' + T[k][1] + "</span> ";
+  }).join("");
+  document.getElementById("ptitle").textContent = "ขั้นที่ " + (i + 1) + ": " + s.t;
+  document.getElementById("ptext").textContent = s.x;
+  document.getElementById("gprev").disabled = i === 0;
+  document.getElementById("gnext").textContent = i === steps.length - 1 ? "เริ่มดูใหม่" : "ขั้นต่อไป";
+  Array.prototype.forEach.call(document.querySelectorAll("#dots button"), function (b, j) {
+    b.setAttribute("aria-current", j === i ? "true" : "false");
+  });
+}
+var dots = document.getElementById("dots");
+steps.forEach(function (_, i) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.textContent = String(i + 1);
+  b.setAttribute("aria-label", "ไปขั้นที่ " + (i + 1));
+  b.onclick = function () { showStep(i); };
+  dots.appendChild(b);
+});
+document.getElementById("gprev").onclick = function () { if (cur > 0) showStep(cur - 1); };
+document.getElementById("gnext").onclick = function () { showStep(cur < steps.length - 1 ? cur + 1 : 0); };
+
+var Q = [
+  {q: "Middleware เปรียบเหมือนอะไร", o: ["ล่ามหรือสะพานเชื่อม", "หน่วยความจำสำรอง", "จอแสดงผล"], a: 0, e: "Middleware ช่วยให้โปรแกรมต่างระบบสื่อสารกันได้"},
+  {q: "ข้อดีของแอปกระจายคือข้อใด", o: ["ออกแบบง่ายที่สุด", "เครื่องหนึ่งล่ม ระบบยังทำงานต่อได้", "ไม่ต้องใช้อินเทอร์เน็ต"], a: 1, e: "การแบ่งงานหลายเครื่องทำให้ระบบทนต่อความขัดข้องได้ดีขึ้น"},
+  {q: "Kafka ใน Grab ทำหน้าที่อะไร", o: ["แสดงแผนที่", "ส่งเหตุการณ์ระหว่างบริการ", "สแกนลายนิ้วมือ"], a: 1, e: "Kafka เป็นคิวเหตุการณ์ที่บริการต่าง ๆ มาดึงไปประมวลผล"},
+  {q: "การซิงค์ข้อมูลบนมือถือช่วยอะไร", o: ["ให้ข้อมูลตรงกันระหว่างเครื่องกับคลาวด์ แม้เน็ตหลุดชั่วคราว", "ทำให้แบตเตอรี่ชาร์จเร็ว", "ลบแอปอัตโนมัติ"], a: 0, e: "แอปเก็บในเครื่องก่อน แล้วซิงค์เมื่อกลับมาออนไลน์"}
+];
+var qi = 0, picked = {}, score = 0;
+function renderQ() {
+  var it = Q[qi];
+  document.getElementById("qq").textContent = "ข้อ " + (qi + 1) + " จาก " + Q.length + " · เลือกได้ครั้งเดียว";
+  document.getElementById("qtext").textContent = it.q;
+  var box = document.getElementById("opts");
+  box.innerHTML = "";
+  it.o.forEach(function (text, oi) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt";
+    b.textContent = text;
+    if (picked[qi] !== undefined) {
+      if (oi === it.a) b.classList.add("ok");
+      else if (oi === picked[qi]) b.classList.add("no");
+    }
+    b.onclick = function () {
+      if (picked[qi] !== undefined) return;
+      picked[qi] = oi;
+      if (oi === it.a) score++;
+      renderQ();
+      if (Object.keys(picked).length === Q.length) {
+        document.getElementById("score").textContent = "ได้ " + score + " จาก " + Q.length + " ข้อ";
+      }
+    };
+    box.appendChild(b);
+  });
+  var fb = document.getElementById("fb");
+  fb.textContent = picked[qi] === undefined ? "" : ((picked[qi] === it.a ? "ถูกต้อง " : "ยังไม่ถูก ") + it.e);
+  document.getElementById("qprev").disabled = qi === 0;
+  document.getElementById("qnext").textContent = qi === Q.length - 1 ? "ข้อแรก" : "ข้อถัดไป";
+}
+document.getElementById("qprev").onclick = function () { if (qi > 0) { qi--; renderQ(); } };
+document.getElementById("qnext").onclick = function () { qi = qi < Q.length - 1 ? qi + 1 : 0; renderQ(); };
+document.getElementById("qreset").onclick = function () { qi = 0; picked = {}; score = 0; document.getElementById("score").textContent = ""; renderQ(); };
+
+Array.prototype.forEach.call(document.querySelectorAll(".art"), function (svg) {
+  var c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  c.setAttribute("class", "bg");
+  c.setAttribute("cx", "100");
+  c.setAttribute("cy", "100");
+  c.setAttribute("r", "86");
+  svg.insertBefore(c, svg.firstChild);
+});
+Array.prototype.forEach.call(document.querySelectorAll(".art *:not(.bg)"), function (e) { e.setAttribute("pathLength", "1"); });
+showStep(0);
+renderQ();
+go(0);
+</script>
+</body>
+</html>
