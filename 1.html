@@ -218,7 +218,6 @@ button.opt.no{background:var(--abg);border-color:var(--a)}
   padding:12px clamp(14px,3vw,36px) calc(12px + env(safe-area-inset-bottom));
   background:var(--bg);border-top:1px solid var(--line);
 }
-.brand{font:700 1rem Prompt,sans-serif;color:var(--g);white-space:nowrap}
 .prog{flex:1;height:3px;background:var(--line);border-radius:3px;overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--g);box-shadow:0 0 10px var(--g);transition:width .3s}
 .cnt{color:var(--mute);min-width:3.2em;text-align:center;font-size:.9rem}
@@ -277,7 +276,6 @@ button:disabled{opacity:.4;cursor:default}
   .slide::after{font-size:3.2rem}
 }
 @media (max-width:560px){
-  .brand{display:none}
   .dense .grid{grid-template-columns:1fr}
   h1{font-size:clamp(1.85rem,8vw,2.5rem)}
 }
@@ -661,7 +659,6 @@ button:disabled{opacity:.4;cursor:default}
 
 </main>
 <nav class="bar" aria-label="ควบคุมการนำเสนอ">
-  <span class="brand">Grab Study</span>
   <button type="button" id="prev">ก่อนหน้า</button>
   <div class="prog" aria-hidden="true"><i id="pg"></i></div>
   <span class="cnt" id="cnt" aria-live="polite"></span>
