@@ -97,6 +97,7 @@ kbd{font:inherit;border:1px solid var(--line);border-bottom-width:2px;border-rad
 .roomy .card[aria-expanded="true"] .fold{flex:1;min-height:0}
 .roomy .fold-in{flex:1}
 .roomy .card b{display:block;margin:12px 0 8px;font-size:clamp(1.15rem,1.7vw,1.5rem);line-height:1.35}
+.card-h b,.roomy .card-h b{margin:0;flex:1}
 .shown{margin:0;font-size:clamp(1.02rem,1.35vw,1.2rem);line-height:1.7}
 .roomy .shown,.roomy .card ul{flex:1}
 .foot{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--ink);font-size:clamp(.98rem,1.2vw,1.08rem);line-height:1.6}
@@ -129,8 +130,9 @@ kbd{font:inherit;border:1px solid var(--line);border-bottom-width:2px;border-rad
   margin-left:auto;width:26px;height:26px;flex:none;display:grid;place-items:center;
   border:1px solid var(--line);border-radius:50%;background:var(--bg);transition:transform .25s,color .25s,border-color .25s;
 }
-.fold{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s ease}
+.fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
 .fold-in{overflow:hidden;min-height:0;display:flex;flex-direction:column}
+.card[aria-expanded="true"] .fold{grid-template-rows:1fr}
 .card[aria-expanded="false"] .fold{grid-template-rows:0fr;flex:none}
 .card[aria-expanded="false"]{height:auto;align-self:start}
 .card[aria-expanded="true"]{border-color:var(--accent)}
@@ -280,7 +282,7 @@ button:disabled{opacity:.4;cursor:default}
   <div class="wrap">
     <span class="tag">ภาพรวม</span>
     <h2>สามหัวข้อที่ใบงานสั่งให้ศึกษา</h2>
-    <p class="sub">ความหมายตามใบงานอยู่บนการ์ดเลย คลิกการ์ดเพื่อพับหรือขยาย</p>
+    <p class="sub">คลิกการ์ดเพื่อเปิดความหมายตามใบงาน</p>
     <div class="grid">
       <div class="card c1">
         <div class="card-h"><span class="tag t1">หัวข้อ 1</span></div>
@@ -634,6 +636,9 @@ function go(n) {
   if (n >= slides.length) n = 0;
   index = Math.max(0, Math.min(slides.length - 1, n));
   var el = slides[index];
+  Array.prototype.forEach.call(el.querySelectorAll(".card"), function (card) {
+    card.setAttribute("aria-expanded", "false");
+  });
   Array.prototype.forEach.call(el.querySelectorAll(".tag,h1,h2,.sub,.who,.card,.node,.quote,.flow div,.n,.chip,.hint"), function (node, j) {
     node.style.setProperty("--d", j);
   });
@@ -663,6 +668,9 @@ Array.prototype.forEach.call(document.querySelectorAll(".card"), function (card)
     if (ico) head.appendChild(ico);
     if (title) head.appendChild(title);
     card.insertBefore(head, card.firstChild);
+  } else {
+    var loose = card.querySelector("b");
+    if (loose && loose.parentNode === card) head.appendChild(loose);
   }
   var plus = document.createElement("span");
   plus.className = "plus";
@@ -680,7 +688,7 @@ Array.prototype.forEach.call(document.querySelectorAll(".card"), function (card)
   card.appendChild(fold);
   card.setAttribute("role", "button");
   card.setAttribute("tabindex", "0");
-  card.setAttribute("aria-expanded", "true");
+  card.setAttribute("aria-expanded", "false");
   function toggle() {
     var open = card.getAttribute("aria-expanded") === "true";
     card.setAttribute("aria-expanded", open ? "false" : "true");
