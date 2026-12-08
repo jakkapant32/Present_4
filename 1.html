@@ -223,6 +223,11 @@ button.opt.no{background:var(--abg);border-color:var(--a)}
 .prog i{display:block;height:100%;width:0;background:var(--g);box-shadow:0 0 10px var(--g);transition:width .3s}
 .cnt{color:var(--mute);min-width:3.2em;text-align:center;font-size:.9rem}
 .bar button,.ctl button{border:1px solid var(--line);background:var(--surf);border-radius:99px;padding:8px 16px;min-height:44px;cursor:pointer}
+#full{width:44px;min-width:44px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+#full svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#full .exit{display:none}
+#full[aria-pressed="true"] .enter{display:none}
+#full[aria-pressed="true"] .exit{display:block}
 #next,#gnext,#qnext{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
 button.ghost,#prev,#gprev,#qprev,#qreset{background:transparent}
 button:focus-visible,.chip:focus-visible{outline:3px solid var(--b);outline-offset:2px}
@@ -302,7 +307,7 @@ button:disabled{opacity:.4;cursor:default}
       <button type="button" class="chip" data-go="4">2 Middleware</button>
       <button type="button" class="chip" data-go="6">3 ข้อมูลบนมือถือ</button>
     </div>
-    <p class="hint">กด <kbd>→</kbd> เพื่อเริ่ม · คลิกการ์ดเพื่อพับหรือขยาย · กด <kbd>F</kbd> เต็มจอ</p>
+    <p class="hint">กด <kbd>→</kbd> เพื่อเริ่ม · คลิกการ์ดเพื่อพับหรือขยาย · กดไอคอนเต็มจอด้านล่าง</p>
   </div>
 </section>
 
@@ -661,6 +666,12 @@ button:disabled{opacity:.4;cursor:default}
   <div class="prog" aria-hidden="true"><i id="pg"></i></div>
   <span class="cnt" id="cnt" aria-live="polite"></span>
   <button type="button" id="next">ถัดไป</button>
+  <button type="button" id="full" aria-pressed="false" aria-label="เต็มจอ">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="enter" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
+      <path class="exit" d="M9 4v5H4M15 4v5h5M20 15h-5v5M4 15h5v5"/>
+    </svg>
+  </button>
 </nav>
 <script>
 var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
@@ -741,6 +752,18 @@ document.addEventListener("mousemove", function (e) {
   b.style.setProperty("--my", (e.clientY - r.top) + "px");
 });
 
+function toggleFull() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+}
+document.getElementById("full").onclick = toggleFull;
+document.addEventListener("fullscreenchange", function () {
+  var on = !!document.fullscreenElement;
+  var b = document.getElementById("full");
+  b.setAttribute("aria-pressed", on ? "true" : "false");
+  b.setAttribute("aria-label", on ? "ออกจากเต็มจอ" : "เต็มจอ");
+});
+
 document.addEventListener("keydown", function (e) {
   var typing = e.target.closest && e.target.closest("button,a,input,[role='button']");
   if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(index + 1); }
@@ -748,10 +771,7 @@ document.addEventListener("keydown", function (e) {
   else if (e.key === "Home") { e.preventDefault(); go(0); }
   else if (e.key === "End") { e.preventDefault(); go(slides.length - 1); }
   else if (e.key === " " && !typing) { e.preventDefault(); go(index + 1); }
-  else if (e.key === "f" || e.key === "F") {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
-  }
+  else if (e.key === "f" || e.key === "F") { e.preventDefault(); toggleFull(); }
 });
 
 var x0 = null;
