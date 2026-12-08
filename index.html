@@ -33,7 +33,7 @@ body{
   font:400 16.5px/1.65 "Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;
   overflow:hidden;
 }
-h1,h2,h3{font-family:Prompt,"Noto Sans Thai","Leelawadee UI",sans-serif;line-height:1.3;margin:0;font-weight:500}
+h1,h2,h3{font-family:Prompt,"Noto Sans Thai","Leelawadee UI",sans-serif;line-height:1.45;margin:0;font-weight:500}
 button{font:inherit;color:inherit}
 .deck{height:100%;position:relative}
 .slide{
@@ -72,6 +72,7 @@ h1{font-size:clamp(2.15rem,5.6vw,4.4rem);font-weight:700;letter-spacing:-.02em;m
 .hero h1{
   background:linear-gradient(110deg,var(--ink) 20%,var(--g));
   -webkit-background-clip:text;background-clip:text;color:transparent;
+  margin-top:6px;padding-top:.12em;
 }
 h2{font-size:clamp(1.7rem,3.6vw,2.7rem);margin-bottom:.25em}
 .sub{color:var(--mute);margin:.35em 0 0;max-width:42em;font-size:clamp(1.05rem,1.45vw,1.28rem)}
@@ -81,6 +82,7 @@ h2{font-size:clamp(1.7rem,3.6vw,2.7rem);margin-bottom:.25em}
 .hint{margin-top:1.4em;color:var(--mute);font-size:.92rem}
 kbd{font:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;background:var(--surf)}
 .tag{display:inline-block;font-weight:600;font-size:.82rem;padding:4px 12px;border-radius:99px;background:var(--surf);border:1px solid var(--line);color:var(--ink)}
+.wrap > .tag{margin-bottom:14px}
 .tag::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:var(--g)}
 .t2::before{background:var(--b)}
 .t3::before{background:var(--a)}
