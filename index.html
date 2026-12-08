@@ -68,13 +68,14 @@ button{font:inherit;color:inherit}
 .orb{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none;background:var(--g);opacity:.28;animation:drift 14s ease-in-out infinite}
 .o1{width:38vmax;height:38vmax;right:-8vmax;top:-14vmax}
 .o2{width:24vmax;height:24vmax;left:-8vmax;bottom:-10vmax;opacity:.16;animation-delay:-6s}
-h1{font-size:clamp(1.8rem,4.6vw,3.3rem);font-weight:700;letter-spacing:-.02em;max-width:14em}
+h1{font-size:clamp(2.15rem,5.6vw,4.4rem);font-weight:700;letter-spacing:-.02em;max-width:11em}
 .hero h1{
   background:linear-gradient(110deg,var(--ink) 20%,var(--g));
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
-h2{font-size:clamp(1.45rem,3.2vw,2.15rem);margin-bottom:.25em}
-.sub{color:var(--mute);margin:.35em 0 0;max-width:40em}
+h2{font-size:clamp(1.7rem,3.6vw,2.7rem);margin-bottom:.25em}
+.sub{color:var(--mute);margin:.35em 0 0;max-width:42em;font-size:clamp(1.05rem,1.45vw,1.28rem)}
+.hero .who,.hero .hint{font-size:clamp(1rem,1.35vw,1.15rem)}
 .who{margin-top:1.1em;color:var(--mute)}
 .who b{color:var(--ink);font-weight:600}
 .hint{margin-top:1.4em;color:var(--mute);font-size:.92rem}
@@ -101,14 +102,21 @@ kbd{font:inherit;border:1px solid var(--line);border-bottom-width:2px;border-rad
 .shown{margin:0;font-size:clamp(1.02rem,1.35vw,1.2rem);line-height:1.7}
 .roomy .shown,.roomy .card ul{flex:1}
 .foot{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--ink);font-size:clamp(.98rem,1.2vw,1.08rem);line-height:1.6}
-.stack{display:flex;flex-direction:column;gap:8px;margin-top:14px}
-@media (min-width:720px){.s3 .stack{display:grid;grid-template-columns:1fr 1fr}}
+.stack{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.s2 .wrap,.s3 .wrap{flex:1;max-width:none;display:flex;flex-direction:column;min-height:0}
+.s2 .stack,.s3 .stack{flex:1;min-height:0}
+.s2 .stack{display:grid;grid-template-rows:repeat(5,minmax(68px,1fr))}
+@media (min-width:720px){
+  .s3 .stack{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr}
+  .s3 .stack .card:last-child{grid-column:1 / -1}
+}
 .s3{overflow-y:auto}
 .card{
   --accent:var(--g);--accentbg:var(--gbg);
-  position:relative;overflow:hidden;text-align:left;width:100%;
+  position:relative;overflow:hidden;text-align:left;width:100%;min-width:0;
+  display:flex;flex-direction:column;justify-content:flex-start;
   background:var(--surf);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--accent);
-  border-radius:16px;padding:12px 14px;cursor:default;
+  border-radius:16px;padding:16px 18px;cursor:default;
   transition:transform .2s,border-color .2s,box-shadow .2s;
 }
 .card[role="button"]{cursor:pointer}
@@ -123,19 +131,21 @@ kbd{font:inherit;border:1px solid var(--line);border-bottom-width:2px;border-rad
 .card:hover::before{opacity:1}
 .grid .card:hover{transform:translateY(-3px)}
 .card:focus-visible{outline:3px solid var(--b);outline-offset:2px}
-.card-h{display:flex;align-items:center;gap:8px}
-.card b,.ttl{font-weight:600}
+.card-h{display:flex;align-items:center;gap:10px;min-width:0}
+.card b,.ttl{font-weight:600;font-size:clamp(1.05rem,1.5vw,1.32rem);line-height:1.35;overflow-wrap:anywhere}
+.card-h .ttl{flex:1;min-width:0}
 .ttl em,.em{font-style:normal;font-weight:400;color:var(--mute)}
 .plus{
-  margin-left:auto;width:26px;height:26px;flex:none;display:grid;place-items:center;
-  border:1px solid var(--line);border-radius:50%;background:var(--bg);transition:transform .25s,color .25s,border-color .25s;
+  margin-left:auto;width:34px;height:34px;flex:none;display:grid;place-items:center;
+  border:1px solid var(--line);border-radius:50%;background:var(--bg);font-size:1.25rem;
+  transition:transform .25s,color .25s,border-color .25s;
 }
 .fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
 .fold-in{overflow:hidden;min-height:0;display:flex;flex-direction:column}
 .card[aria-expanded="true"] .fold{grid-template-rows:1fr}
 .card[aria-expanded="false"] .fold{grid-template-rows:0fr;flex:none}
-.card[aria-expanded="false"]{height:auto;align-self:start}
-.card[aria-expanded="true"]{border-color:var(--accent)}
+.card[aria-expanded="false"]{justify-content:center}
+.card[aria-expanded="true"]{border-color:var(--accent);justify-content:flex-start;overflow:auto}
 .card[aria-expanded="true"] .plus{transform:rotate(45deg);color:var(--accent);border-color:var(--accent)}
 .teaser{display:block;color:var(--mute);font-size:.92rem;margin-top:2px}
 .open{margin:6px 0 0;font-size:.98rem;line-height:1.55}
@@ -165,6 +175,7 @@ kbd{font:inherit;border:1px solid var(--line);border-bottom-width:2px;border-rad
 .flow small{display:block;font-weight:400;color:var(--mute)}
 .flow .arr{color:var(--b);font-size:1.2rem}
 .dense:not(#quiz) .wrap{max-width:none;flex:1;display:flex;flex-direction:column;min-height:0}
+.dense .grid{flex:1;min-height:0;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;align-items:stretch}
 .dense:not(#quiz) h2{font-size:clamp(1.7rem,3vw,2.5rem)}
 .dense:not(#quiz) .sub{max-width:none;font-size:clamp(1.05rem,1.45vw,1.25rem)}
 .stage{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:16px;margin-top:16px;align-items:stretch;flex:1;min-height:0}
@@ -227,24 +238,42 @@ button:disabled{opacity:.4;cursor:default}
 @keyframes line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes float{50%{transform:translateY(-6px)}}
 @keyframes drift{50%{transform:translate(36px,-24px) scale(1.08)}}
-@media (min-width:980px){
-  .slide{padding-right:300px}
-  .dense{padding-right:clamp(18px,4vw,56px)}
-  .dense .art{width:112px;top:14px;right:14px;transform:none}
-}
-@media (max-width:979px){
-  .art,.dense .art{top:12px;right:12px;width:92px;transform:none}
-  .wrap{padding-right:100px}
+.art{width:clamp(180px,22vw,300px)}
+.slide{padding-right:clamp(210px,26vw,360px)}
+.dense{padding-right:clamp(20px,3vw,48px)}
+.dense .art{width:clamp(96px,12vw,140px);top:16px;right:16px;transform:none}
+.dense .wrap > h2,.dense .wrap > .sub,.dense .wrap > .tag{margin-right:clamp(110px,14vw,160px)}
+.tiles .art{width:clamp(180px,22vw,280px);top:58%;right:clamp(16px,3vw,48px);transform:translateY(-50%)}
+.tiles .grid{padding-right:clamp(200px,26vw,320px)}
+.tiles .wrap > h2,.tiles .wrap > .sub,.tiles .wrap > .tag{margin-right:0}
+@media (max-width:900px){
+  .art,.dense .art,.tiles .art{top:12px;right:12px;width:clamp(76px,14vw,110px);transform:none}
   .slide,.dense{padding-right:16px}
+  .wrap{padding-right:clamp(88px,16vw,120px)}
+  .dense .wrap > h2,.dense .wrap > .sub,.dense .wrap > .tag,.tiles .wrap > h2,.tiles .wrap > .sub{margin-right:0}
+  .tiles .grid{padding-right:0}
+  .dense .grid{grid-template-columns:1fr 1fr}
 }
 @media (max-width:700px){
+  .stage,.col,.svcs{flex:none;height:auto}
+  .wrap,.roomy .wrap,.s2 .wrap,.s3 .wrap,.dense:not(#quiz) .wrap{flex:none}
   .stage{grid-template-columns:1fr}
+  .svcs{grid-template-rows:auto}
+  .n{min-height:68px;flex:none}
   .arrow{display:none}
-  .wrap{padding-right:0}
-  .art,.dense .art{width:72px}
-  .roomy .grid.pairs{grid-template-columns:1fr}
+  .wrap{padding-right:72px}
+  .art,.dense .art,.tiles .art{width:64px}
+  .roomy .grid,.roomy .grid.pairs,.grid{grid-template-columns:1fr}
+  .s3 .stack{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(5,minmax(64px,1fr))}
+  .s3 .stack .card:last-child{grid-column:auto}
+  .slide{overflow-x:hidden;overflow-y:auto}
+  .slide::after{font-size:3.2rem}
 }
-@media (max-width:560px){.brand{display:none}}
+@media (max-width:560px){
+  .brand{display:none}
+  .dense .grid{grid-template-columns:1fr}
+  h1{font-size:clamp(1.85rem,8vw,2.5rem)}
+}
 @media (max-height:700px){.hero.on{justify-content:flex-start}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -263,7 +292,7 @@ button:disabled{opacity:.4;cursor:default}
   </svg>
   <div class="wrap">
     <span class="tag">ศึกษา 3 หัวข้อ</span>
-    <h1>เมื่อแอปเดียวทำงานบนหลายเครื่อง</h1>
+    <h1>เมื่อแอปเดียวทำงาน<br>บนหลายเครื่อง</h1>
     <p class="sub">แอปกระจาย, โปรแกรมตัวกลางเชื่อมต่อ และข้อมูลบนมือถือ ดูพร้อมกันผ่านหนึ่งออเดอร์ของ Grab</p>
     <p class="who">นำเสนอโดย <b>นายจักรพันธ์ ชินโสภา</b><br>เสนอ <b>อาจารย์ชญานิตย์ ภาสว่าง</b> · วิทยาลัยอาชีวศึกษาขอนแก่น</p>
     <div class="chips">
@@ -532,7 +561,7 @@ button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<section class="slide dense" data-n="09">
+<section class="slide dense tiles" data-n="09">
   <svg class="art" viewBox="0 0 200 200" aria-hidden="true">
     <circle cx="100" cy="100" r="16"/>
     <circle cx="46" cy="58" r="12"/><circle cx="154" cy="58" r="12"/>
