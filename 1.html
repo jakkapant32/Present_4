@@ -87,14 +87,22 @@ kbd{font:inherit;border:1px solid var(--line);border-bottom-width:2px;border-rad
 .s2 .quote{background:var(--bbg)}
 .s3 .quote{background:var(--abg)}
 .grid{display:grid;gap:12px;margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.roomy .wrap{flex:1;max-width:none;display:flex;flex-direction:column;min-height:0}
+.roomy .grid{flex:1;min-height:0;grid-auto-rows:1fr;align-items:stretch}
+.roomy .card{display:flex;flex-direction:column;height:100%;padding:22px 20px 20px}
+.roomy .card b{display:block;margin:12px 0 8px;font-size:clamp(1.15rem,1.7vw,1.5rem);line-height:1.35}
+.shown{margin:0;font-size:clamp(1.02rem,1.35vw,1.2rem);line-height:1.7}
+.roomy .shown,.roomy .card ul{flex:1}
+.foot{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--ink);font-size:clamp(.98rem,1.2vw,1.08rem);line-height:1.6}
 .stack{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .card{
   --accent:var(--g);--accentbg:var(--gbg);
   position:relative;overflow:hidden;text-align:left;width:100%;
   background:var(--surf);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--accent);
-  border-radius:16px;padding:12px 14px;cursor:pointer;
+  border-radius:16px;padding:12px 14px;cursor:default;
   transition:transform .2s,border-color .2s,box-shadow .2s;
 }
+.card[role="button"]{cursor:pointer}
 .card.c2{--accent:var(--b);--accentbg:var(--bbg)}
 .card.c3{--accent:var(--a);--accentbg:var(--abg)}
 .card > *{position:relative}
@@ -244,7 +252,7 @@ button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<section class="slide" data-n="02">
+<section class="slide roomy" data-n="02">
   <svg class="art" viewBox="0 0 200 200" aria-hidden="true">
     <rect x="36" y="28" width="128" height="40" rx="10"/>
     <rect x="36" y="80" width="128" height="40" rx="10"/>
@@ -254,22 +262,25 @@ button:disabled{opacity:.4;cursor:default}
   <div class="wrap">
     <span class="tag">ภาพรวม</span>
     <h2>สามหัวข้อที่ใบงานสั่งให้ศึกษา</h2>
-    <p class="sub">คลิกการ์ดเพื่ออ่านความหมายตามใบงาน</p>
+    <p class="sub">ความหมายตามใบงานอยู่บนการ์ดเลย ทั้งสามหัวข้อทำงานด้วยกันในหนึ่งออเดอร์</p>
     <div class="grid">
-      <div class="card c1" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><span class="tag t1">หัวข้อ 1</span><span class="plus" aria-hidden="true">+</span></div>
+      <div class="card c1">
+        <div class="card-h"><span class="tag t1">หัวข้อ 1</span></div>
         <b>โปรแกรมประยุกต์ชนิดกระจาย</b>
-        <div class="more"><div class="more-in">โปรแกรมที่ทำงานร่วมกันผ่านอุปกรณ์หลายเครื่อง โดยแต่ละเครื่องอาจรับผิดชอบงานคนละส่วน</div></div>
+        <p class="shown">โปรแกรมที่ทำงานร่วมกันผ่านอุปกรณ์หลายเครื่อง โดยแต่ละเครื่องอาจรับผิดชอบงานคนละส่วน</p>
+        <p class="foot">ตัวอย่าง: แอปธนาคาร ระบบจองตั๋ว และ Google Classroom แบ่งงานตรวจยอด ยืนยันตัวตน และเก็บข้อมูลไปคนละเครื่อง</p>
       </div>
-      <div class="card c2" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><span class="tag t2">หัวข้อ 2</span><span class="plus" aria-hidden="true">+</span></div>
+      <div class="card c2">
+        <div class="card-h"><span class="tag t2">หัวข้อ 2</span></div>
         <b>โปรแกรมตัวกลางเชื่อมต่อ</b>
-        <div class="more"><div class="more-in">เปรียบเสมือนล่ามหรือสะพานเชื่อม ทำให้โปรแกรมต่าง ๆ ติดต่อและทำงานร่วมกันได้</div></div>
+        <p class="shown">เปรียบเสมือนล่ามหรือสะพานเชื่อม ทำให้โปรแกรมต่าง ๆ ติดต่อและทำงานร่วมกันได้</p>
+        <p class="foot">ตัวอย่าง: API Gateway และ Kafka ให้แอปมือถือคุยกับบริการหลังบ้านได้ แม้คนละภาษาและคนละเครื่อง</p>
       </div>
-      <div class="card c3" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><span class="tag t3">หัวข้อ 3</span><span class="plus" aria-hidden="true">+</span></div>
+      <div class="card c3">
+        <div class="card-h"><span class="tag t3">หัวข้อ 3</span></div>
         <b>การจัดการข้อมูลในชุดอุปกรณ์เคลื่อนที่</b>
-        <div class="more"><div class="more-in">การดูแลข้อมูลในอุปกรณ์เคลื่อนที่ให้เป็นระเบียบ ปลอดภัย และสามารถเรียกใช้งานได้</div></div>
+        <p class="shown">การดูแลข้อมูลในอุปกรณ์เคลื่อนที่ให้เป็นระเบียบ ปลอดภัย และสามารถเรียกใช้งานได้</p>
+        <p class="foot">ตัวอย่าง: ตะกร้า ที่อยู่ และสถานะออเดอร์บนมือถือ ต้องเก็บในเครื่อง ซิงค์ได้ และล็อกก่อนเข้าดู</p>
       </div>
     </div>
   </div>
@@ -307,7 +318,7 @@ button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<section class="slide s1" data-n="04">
+<section class="slide s1 roomy" data-n="04">
   <svg class="art" viewBox="0 0 200 200" aria-hidden="true">
     <path d="M100 28 L160 54 V104 c0 36-26 58-60 72 c-34-14-60-36-60-72 V54 Z"/>
     <path d="M74 104 l18 18 34-40"/>
@@ -315,25 +326,25 @@ button:disabled{opacity:.4;cursor:default}
   <div class="wrap">
     <span class="tag t1">หัวข้อ 1</span>
     <h2>ข้อดี ข้อจำกัด และตัวอย่าง</h2>
-    <p class="sub">คลิกการ์ดเพื่อดูตัวอย่างในชีวิตจริง</p>
+    <p class="sub">ข้อดีกับข้อจำกัดแสดงพร้อมตัวอย่างที่ใช้จริง ไม่ต้องคลิกเปิดก่อน</p>
     <div class="grid">
-      <div class="card c1" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><b>ข้อดี</b><span class="plus" aria-hidden="true">+</span></div>
+      <div class="card c1">
+        <div class="card-h"><b>ข้อดี</b></div>
         <ul>
-          <li>ขยายระบบได้ง่าย</li>
-          <li>เครื่องหนึ่งล่ม ระบบยังทำงานต่อได้</li>
-          <li>กระจายภาระงาน ทำงานเร็วขึ้น</li>
+          <li>ขยายระบบได้ง่าย เมื่อคนใช้เพิ่ม เพิ่มเฉพาะเครื่องที่รับงานหนัก</li>
+          <li>เครื่องหนึ่งล่ม ระบบยังทำงานต่อได้ เพราะงานไม่ได้กองที่เครื่องเดียว</li>
+          <li>กระจายภาระงาน หลายเครื่องช่วยกันจึงทำงานเร็วขึ้น</li>
         </ul>
-        <div class="more"><div class="more-in">เช่น K PLUS, SCB Easy, ระบบจองตั๋วที่คนนับพันจองพร้อมกัน และ Google Classroom ที่เครื่องนักเรียน เครื่องอาจารย์ และเซิร์ฟเวอร์ทำงานร่วมกัน</div></div>
+        <p class="foot">เช่น K PLUS และ SCB Easy แยกเครื่องตรวจยอด ยืนยันตัวตน บันทึกรายการ และแจ้งเตือน ระบบจองตั๋วรองรับคนนับพันพร้อมกัน และ Google Classroom ให้เครื่องนักเรียน เครื่องอาจารย์ และเซิร์ฟเวอร์ทำงานร่วมกัน</p>
       </div>
-      <div class="card c3" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><b>ข้อจำกัด</b><span class="plus" aria-hidden="true">+</span></div>
+      <div class="card c3">
+        <div class="card-h"><b>ข้อจำกัด</b></div>
         <ul>
-          <li>ออกแบบและดูแลซับซ้อน</li>
-          <li>พึ่งพาเครือข่ายอินเทอร์เน็ต</li>
-          <li>รักษาความปลอดภัยยากขึ้น</li>
+          <li>ออกแบบและดูแลซับซ้อน เพราะต้องคิดว่าแต่ละเครื่องรับหน้าที่อะไร</li>
+          <li>พึ่งพาเครือข่ายอินเทอร์เน็ต ขาดการเชื่อมแล้วบางงานทำต่อไม่ได้</li>
+          <li>รักษาความปลอดภัยยากขึ้น เพราะมีจุดเชื่อมระหว่างเครื่องมากขึ้น</li>
         </ul>
-        <div class="more"><div class="more-in">เน็ตขาดแล้วแอปที่ต้องถามเซิร์ฟเวอร์จะใช้ต่อไม่ได้ และต้องคุมสิทธิ์ทุกจุดที่เครื่องเชื่อมถึงกัน</div></div>
+        <p class="foot">เน็ตขาดแล้วแอปที่ต้องถามเซิร์ฟเวอร์จะใช้ต่อไม่ได้ และต้องคุมสิทธิ์ทุกจุดที่เครื่องเชื่อมถึงกัน ไม่ใช่แค่ล็อกที่หน้าแอป</p>
       </div>
     </div>
   </div>
@@ -610,7 +621,7 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-go]"), function (e
   el.addEventListener("click", function () { go(Number(el.dataset.go)); });
 });
 
-Array.prototype.forEach.call(document.querySelectorAll(".card"), function (card) {
+Array.prototype.forEach.call(document.querySelectorAll(".card[role='button']"), function (card) {
   function toggle() {
     var open = card.getAttribute("aria-expanded") === "true";
     card.setAttribute("aria-expanded", open ? "false" : "true");
