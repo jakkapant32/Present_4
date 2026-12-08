@@ -94,6 +94,8 @@ kbd{font:inherit;border:1px solid var(--line);border-bottom-width:2px;border-rad
 #quiz .opts{flex:1;grid-auto-rows:1fr}
 #quiz .opt{min-height:64px;font-size:1.12rem;display:flex;align-items:center}
 .roomy .card{display:flex;flex-direction:column;height:100%;padding:22px 20px 20px}
+.roomy .card[aria-expanded="true"] .fold{flex:1;min-height:0}
+.roomy .fold-in{flex:1}
 .roomy .card b{display:block;margin:12px 0 8px;font-size:clamp(1.15rem,1.7vw,1.5rem);line-height:1.35}
 .shown{margin:0;font-size:clamp(1.02rem,1.35vw,1.2rem);line-height:1.7}
 .roomy .shown,.roomy .card ul{flex:1}
@@ -127,6 +129,10 @@ kbd{font:inherit;border:1px solid var(--line);border-bottom-width:2px;border-rad
   margin-left:auto;width:26px;height:26px;flex:none;display:grid;place-items:center;
   border:1px solid var(--line);border-radius:50%;background:var(--bg);transition:transform .25s,color .25s,border-color .25s;
 }
+.fold{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s ease}
+.fold-in{overflow:hidden;min-height:0;display:flex;flex-direction:column}
+.card[aria-expanded="false"] .fold{grid-template-rows:0fr;flex:none}
+.card[aria-expanded="false"]{height:auto;align-self:start}
 .card[aria-expanded="true"]{border-color:var(--accent)}
 .card[aria-expanded="true"] .plus{transform:rotate(45deg);color:var(--accent);border-color:var(--accent)}
 .teaser{display:block;color:var(--mute);font-size:.92rem;margin-top:2px}
@@ -256,7 +262,7 @@ button:disabled{opacity:.4;cursor:default}
       <button type="button" class="chip" data-go="4">2 Middleware</button>
       <button type="button" class="chip" data-go="6">3 ข้อมูลบนมือถือ</button>
     </div>
-    <p class="hint">กด <kbd>→</kbd> เพื่อเริ่ม · กด <kbd>F</kbd> เต็มจอ</p>
+    <p class="hint">กด <kbd>→</kbd> เพื่อเริ่ม · คลิกการ์ดเพื่อพับหรือขยาย · กด <kbd>F</kbd> เต็มจอ</p>
   </div>
 </section>
 
@@ -270,7 +276,7 @@ button:disabled{opacity:.4;cursor:default}
   <div class="wrap">
     <span class="tag">ภาพรวม</span>
     <h2>สามหัวข้อที่ใบงานสั่งให้ศึกษา</h2>
-    <p class="sub">ความหมายตามใบงานอยู่บนการ์ดเลย ทั้งสามหัวข้อทำงานด้วยกันในหนึ่งออเดอร์</p>
+    <p class="sub">ความหมายตามใบงานอยู่บนการ์ดเลย คลิกการ์ดเพื่อพับหรือขยาย</p>
     <div class="grid">
       <div class="card c1">
         <div class="card-h"><span class="tag t1">หัวข้อ 1</span></div>
@@ -337,7 +343,7 @@ button:disabled{opacity:.4;cursor:default}
   <div class="wrap">
     <span class="tag t1">หัวข้อ 1</span>
     <h2>ข้อดี ข้อจำกัด และตัวอย่าง</h2>
-    <p class="sub">ข้อดีกับข้อจำกัดแสดงพร้อมตัวอย่างที่ใช้จริง ไม่ต้องคลิกเปิดก่อน</p>
+    <p class="sub">ข้อดีกับข้อจำกัดพร้อมตัวอย่าง คลิกการ์ดเพื่อพับหรือขยาย</p>
     <div class="grid">
       <div class="card c1">
         <div class="card-h"><b>ข้อดี</b></div>
@@ -643,7 +649,34 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-go]"), function (e
   el.addEventListener("click", function () { go(Number(el.dataset.go)); });
 });
 
-Array.prototype.forEach.call(document.querySelectorAll(".card[role='button']"), function (card) {
+Array.prototype.forEach.call(document.querySelectorAll(".card"), function (card) {
+  var head = card.querySelector(".card-h");
+  if (!head) {
+    head = document.createElement("div");
+    head.className = "card-h";
+    var ico = card.querySelector(".ico");
+    var title = card.querySelector("b");
+    if (ico) head.appendChild(ico);
+    if (title) head.appendChild(title);
+    card.insertBefore(head, card.firstChild);
+  }
+  var plus = document.createElement("span");
+  plus.className = "plus";
+  plus.setAttribute("aria-hidden", "true");
+  plus.textContent = "+";
+  head.appendChild(plus);
+  var fold = document.createElement("div");
+  fold.className = "fold";
+  var inner = document.createElement("div");
+  inner.className = "fold-in";
+  Array.prototype.slice.call(card.childNodes).forEach(function (node) {
+    if (node !== head) inner.appendChild(node);
+  });
+  fold.appendChild(inner);
+  card.appendChild(fold);
+  card.setAttribute("role", "button");
+  card.setAttribute("tabindex", "0");
+  card.setAttribute("aria-expanded", "true");
   function toggle() {
     var open = card.getAttribute("aria-expanded") === "true";
     card.setAttribute("aria-expanded", open ? "false" : "true");
