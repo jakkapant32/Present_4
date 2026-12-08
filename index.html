@@ -169,7 +169,10 @@ kbd{font:inherit;border:1px solid var(--line);border-bottom-width:2px;border-rad
 .dense:not(#quiz) .sub{max-width:none;font-size:clamp(1.05rem,1.45vw,1.25rem)}
 .stage{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:16px;margin-top:16px;align-items:stretch;flex:1;min-height:0}
 .col{display:flex;flex-direction:column;gap:12px;min-height:0}
-.col > small{color:var(--mute);text-align:center;font-size:1rem}
+.col > small{text-align:center;font-size:1rem;font-weight:600}
+.col > small.c1{color:var(--g)}
+.col > small.c2{color:var(--b)}
+.col > small.c3{color:var(--a)}
 .svcs{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;grid-template-rows:1fr 1fr 1fr}
 .n{
   border:1px solid var(--line);border-radius:16px;padding:16px 14px;text-align:center;
@@ -496,17 +499,17 @@ button:disabled{opacity:.4;cursor:default}
   <div class="wrap">
     <span class="tag">กรณีศึกษา</span>
     <h2>Grab: 1 ออเดอร์ ผ่านอะไรบ้าง</h2>
-    <p class="sub">กด “ขั้นต่อไป” แผนภาพจะไฮไลต์ส่วนที่ทำงาน และบอกว่าเกี่ยวกับหัวข้อไหน</p>
+    <p class="sub">กล่องเขียวคือแอปกระจาย กล่องน้ำเงินคือ Middleware กล่องส้มคือข้อมูลบนมือถือ ขั้นที่ต้องใช้สองส่วนจะสว่างสองสีพร้อมกัน</p>
     <div class="stage" aria-label="แผนภาพการทำงานของ Grab">
-      <div class="col"><small>อุปกรณ์</small>
+      <div class="col"><small class="c3">อุปกรณ์ · ข้อมูลบนมือถือ</small>
         <div class="n dev" id="n-c">มือถือลูกค้า<em>เก็บตะกร้าและที่อยู่</em></div>
         <div class="n dev" id="n-r">มือถือไรเดอร์<em>ส่งตำแหน่ง GPS</em></div>
       </div>
-      <div class="col"><small>ตัวกลาง</small>
+      <div class="col"><small class="c2">ตัวกลาง · Middleware</small>
         <div class="n mid" id="n-gw">API Gateway<em>ตรวจสิทธิ์ ส่งต่อคำขอ</em></div>
         <div class="n mid" id="n-k">Kafka + Service Mesh<em>ส่งเหตุการณ์ระหว่างบริการ</em></div>
       </div>
-      <div class="col"><small>บริการย่อยหลังบ้าน</small>
+      <div class="col"><small class="c1">บริการย่อย · แอปกระจาย</small>
         <div class="svcs">
           <div class="n" id="s-order">บริการออเดอร์</div>
           <div class="n" id="s-rest">บริการร้านอาหาร</div>
@@ -732,11 +735,11 @@ document.addEventListener("touchend", function (e) {
 var T = {1: ["t1", "1 แอปกระจาย"], 2: ["t2", "2 Middleware"], 3: ["t3", "3 ข้อมูลบนมือถือ"]};
 var steps = [
   {n: ["n-c"], g: [3], t: "ลูกค้ากดสั่งในแอป", x: "แอปรวบรวมรายการอาหาร ที่อยู่ส่ง และวิธีชำระเงิน ข้อมูลตะกร้าและที่อยู่เดิมถูกเก็บในเครื่อง เปิดแอปมาใช้ต่อได้ทันที"},
-  {n: ["n-c", "n-gw"], g: [2], t: "คำขอผ่าน API Gateway", x: "คำขอวิ่งไปถึงจุดรับกลาง ซึ่งตรวจว่าผู้ใช้ล็อกอินแล้ว แล้วส่งต่อไปยังบริการที่เกี่ยวข้อง นี่คือบทบาทตัวกลางที่แปลและส่งต่อคำขอ"},
+  {n: ["n-c", "n-gw"], g: [2, 3], t: "คำขอผ่าน API Gateway", x: "มือถือลูกค้าเก็บคำสั่งไว้ในเครื่องก่อน (ข้อมูลบนมือถือ) แล้วส่งออกไป API Gateway เป็นตัวกลางที่ตรวจสิทธิ์และส่งต่อคำขอให้บริการหลังบ้าน"},
   {n: ["s-order", "s-rest", "s-pay", "s-match", "s-notify"], g: [1], t: "บริการย่อยทำงานคนละหน้าที่", x: "ออเดอร์ ร้านอาหาร ชำระเงิน จับคู่ไรเดอร์ และแจ้งเตือน แยกกันทำงาน อาจอยู่คนละเซิร์ฟเวอร์ และขยายเฉพาะส่วนที่คนใช้หนักได้"},
-  {n: ["n-k", "s-order", "s-rest", "s-pay"], g: [2], t: "บริการคุยกันผ่านตัวกลาง", x: "บริการส่งเหตุการณ์ เช่น ออเดอร์ใหม่ ผ่าน Kafka และมี Service Mesh ช่วยจัดการการสื่อสาร ถ้าบริการใดตามไม่ทัน ข้อความยังรออยู่ในคิว"},
+  {n: ["n-k", "s-order", "s-rest", "s-pay"], g: [1, 2], t: "บริการคุยกันผ่านตัวกลาง", x: "กล่องเขียวคือบริการคนละเครื่อง ต้องบอกกันว่ามีออเดอร์ใหม่ จึงเป็นแอปกระจาย กล่องน้ำเงินคือ Kafka ตัวกลางที่รับเหตุการณ์แล้วส่งต่อ ถ้าบริการใดตามไม่ทัน ข้อความยังรออยู่ในคิว"},
   {n: ["s-match", "n-r"], g: [1, 3], t: "ไรเดอร์รับงาน", x: "บริการจับคู่ส่งงานไปมือถือไรเดอร์ที่อยู่ใกล้ ไรเดอร์กดรับ แล้วมือถือส่งตำแหน่ง GPS กลับมาเรื่อย ๆ"},
-  {n: ["s-notify", "n-c"], g: [3], t: "อัปเดตสถานะกลับมาที่มือถือ", x: "เมื่อสถานะเปลี่ยน ร้านรับออเดอร์ กำลังทำ กำลังส่ง หรือส่งสำเร็จ แอปซิงค์สถานะล่าสุดและเก็บประวัติออเดอร์ไว้ให้ดูภายหลัง"}
+  {n: ["s-notify", "n-c"], g: [1, 3], t: "อัปเดตสถานะกลับมาที่มือถือ", x: "บริการแจ้งเตือนเป็นส่วนของแอปกระจาย ส่งสถานะล่าสุดกลับมาที่มือถือ แอปซิงค์สถานะและเก็บประวัติออเดอร์ไว้ในเครื่อง"}
 ];
 var cur = 0;
 var nodes = document.querySelectorAll(".n");
