@@ -95,6 +95,8 @@ kbd{font:inherit;border:1px solid var(--line);border-bottom-width:2px;border-rad
 .roomy .shown,.roomy .card ul{flex:1}
 .foot{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--ink);font-size:clamp(.98rem,1.2vw,1.08rem);line-height:1.6}
 .stack{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+@media (min-width:720px){.s3 .stack{display:grid;grid-template-columns:1fr 1fr}}
+.s3{overflow-y:auto}
 .card{
   --accent:var(--g);--accentbg:var(--gbg);
   position:relative;overflow:hidden;text-align:left;width:100%;
@@ -124,6 +126,7 @@ kbd{font:inherit;border:1px solid var(--line);border-bottom-width:2px;border-rad
 .card[aria-expanded="true"]{border-color:var(--accent)}
 .card[aria-expanded="true"] .plus{transform:rotate(45deg);color:var(--accent);border-color:var(--accent)}
 .teaser{display:block;color:var(--mute);font-size:.92rem;margin-top:2px}
+.open{margin:6px 0 0;font-size:.98rem;line-height:1.55}
 .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
 .more-in{overflow:hidden;min-height:0;color:var(--ink)}
 .card[aria-expanded="true"] .more{grid-template-rows:1fr}
@@ -248,7 +251,7 @@ button:disabled{opacity:.4;cursor:default}
       <button type="button" class="chip" data-go="4">2 Middleware</button>
       <button type="button" class="chip" data-go="6">3 ข้อมูลบนมือถือ</button>
     </div>
-    <p class="hint">กด <kbd>→</kbd> เพื่อเริ่ม · คลิกการ์ดเพื่อขยาย · กด <kbd>F</kbd> เต็มจอ</p>
+    <p class="hint">กด <kbd>→</kbd> เพื่อเริ่ม · กด <kbd>F</kbd> เต็มจอ</p>
   </div>
 </section>
 
@@ -386,27 +389,27 @@ button:disabled{opacity:.4;cursor:default}
   <div class="wrap">
     <span class="tag t2">หัวข้อ 2</span>
     <h2>ประเภทของ Middleware</h2>
-    <p class="sub">คลิกการ์ดเพื่อดูว่าประเภทนั้นใช้ทำอะไร</p>
+    <p class="sub">แต่ละประเภททำหน้าที่คนละแบบ ข้อความด้านล่างคือสิ่งที่มันใช้ทำ</p>
     <div class="stack">
-      <div class="card c2" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><span class="ttl">API / Web Service <em>REST API</em></span><span class="plus" aria-hidden="true">+</span></div>
-        <div class="more"><div class="more-in">แอปขอข้อมูลจากหลังบ้านโดยไม่ต้องรู้โครงสร้างฐานข้อมูล เช่น ส่ง GET /products แล้วได้ JSON กลับมา</div></div>
+      <div class="card c2">
+        <div class="card-h"><span class="ttl">API / Web Service <em>REST API</em></span></div>
+        <p class="open">แอปขอข้อมูลจากหลังบ้านโดยไม่ต้องรู้โครงสร้างฐานข้อมูล เช่น ส่ง GET /products แล้วได้ JSON กลับมา</p>
       </div>
-      <div class="card c2" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><span class="ttl">Message Queue <em>RabbitMQ, Kafka</em></span><span class="plus" aria-hidden="true">+</span></div>
-        <div class="more"><div class="more-in">ส่งข้อความระหว่างระบบ ข้อความไม่หายแม้ปลายทางช้า Grab ใช้ Kafka ส่งเหตุการณ์ออเดอร์ระหว่างบริการ</div></div>
+      <div class="card c2">
+        <div class="card-h"><span class="ttl">Message Queue <em>RabbitMQ, Kafka</em></span></div>
+        <p class="open">ส่งข้อความระหว่างระบบ ข้อความไม่หายแม้ปลายทางช้า Grab ใช้ Kafka ส่งเหตุการณ์ออเดอร์ระหว่างบริการ</p>
       </div>
-      <div class="card c2" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><span class="ttl">Database Middleware <em>ODBC, JDBC</em></span><span class="plus" aria-hidden="true">+</span></div>
-        <div class="more"><div class="more-in">ต่อฐานข้อมูลหลายชนิดด้วยชุดคำสั่งเดียว โปรแกรมไม่ต้องเขียนคนละแบบสำหรับแต่ละฐานข้อมูล</div></div>
+      <div class="card c2">
+        <div class="card-h"><span class="ttl">Database Middleware <em>ODBC, JDBC</em></span></div>
+        <p class="open">ต่อฐานข้อมูลหลายชนิดด้วยชุดคำสั่งเดียว โปรแกรมไม่ต้องเขียนคนละแบบสำหรับแต่ละฐานข้อมูล</p>
       </div>
-      <div class="card c2" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><span class="ttl">Payment Gateway <em>PromptPay, Omise, Stripe</em></span><span class="plus" aria-hidden="true">+</span></div>
-        <div class="more"><div class="more-in">ตัวกลางระหว่างร้านค้ากับธนาคารหลายแห่ง ร้านไม่ต้องเชื่อมทุกธนาคารเอง</div></div>
+      <div class="card c2">
+        <div class="card-h"><span class="ttl">Payment Gateway <em>PromptPay, Omise, Stripe</em></span></div>
+        <p class="open">ตัวกลางระหว่างร้านค้ากับธนาคารหลายแห่ง ร้านไม่ต้องเชื่อมทุกธนาคารเอง</p>
       </div>
-      <div class="card c2" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><span class="ttl">Object Request Broker <em>CORBA</em></span><span class="plus" aria-hidden="true">+</span></div>
-        <div class="more"><div class="more-in">ให้ออบเจกต์ต่างระบบเรียกใช้งานกัน โปรแกรมคนละภาษาเรียกฟังก์ชันของกันและกันได้</div></div>
+      <div class="card c2">
+        <div class="card-h"><span class="ttl">Object Request Broker <em>CORBA</em></span></div>
+        <p class="open">ให้ออบเจกต์ต่างระบบเรียกใช้งานกัน โปรแกรมคนละภาษาเรียกฟังก์ชันของกันและกันได้</p>
       </div>
     </div>
   </div>
@@ -424,30 +427,30 @@ button:disabled{opacity:.4;cursor:default}
     <h2>การจัดการข้อมูลในชุดอุปกรณ์เคลื่อนที่</h2>
     <p class="quote">การดูแลข้อมูลในอุปกรณ์เคลื่อนที่ให้เป็นระเบียบ ปลอดภัย และสามารถเรียกใช้งานได้</p>
     <div class="stack">
-      <div class="card c3" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><span class="ttl">1. การจัดเก็บ</span><span class="plus" aria-hidden="true">+</span></div>
+      <div class="card c3">
+        <div class="card-h"><span class="ttl">1. การจัดเก็บ</span></div>
         <span class="teaser">SQLite, Room, Realm, Shared Preferences, ไฟล์ในเครื่อง</span>
-        <div class="more"><div class="more-in">แอปจดโน้ตปิดแล้วเปิดใหม่ ข้อมูลยังอยู่</div></div>
+        <p class="open">แอปจดโน้ตปิดแล้วเปิดใหม่ ข้อมูลยังอยู่</p>
       </div>
-      <div class="card c3" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><span class="ttl">2. การซิงค์ข้อมูล</span><span class="plus" aria-hidden="true">+</span></div>
+      <div class="card c3">
+        <div class="card-h"><span class="ttl">2. การซิงค์ข้อมูล</span></div>
         <span class="teaser">Firebase, iCloud, Google Drive รองรับโหมดออฟไลน์</span>
-        <div class="more"><div class="more-in">ถ่ายรูปตอนไม่มีเน็ต พอต่อ Wi-Fi แล้วอัปโหลดเอง</div></div>
+        <p class="open">ถ่ายรูปตอนไม่มีเน็ต พอต่อ Wi-Fi แล้วอัปโหลดเอง</p>
       </div>
-      <div class="card c3" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><span class="ttl">3. ความปลอดภัย</span><span class="plus" aria-hidden="true">+</span></div>
+      <div class="card c3">
+        <div class="card-h"><span class="ttl">3. ความปลอดภัย</span></div>
         <span class="teaser">เข้ารหัส, PIN, ลายนิ้วมือ, แยกสิทธิ์ของแต่ละแอป</span>
-        <div class="more"><div class="more-in">แอปธนาคารต้องสแกนนิ้วก่อนเข้าดูยอด</div></div>
+        <p class="open">แอปธนาคารต้องสแกนนิ้วก่อนเข้าดูยอด</p>
       </div>
-      <div class="card c3" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><span class="ttl">4. การสำรองและกู้คืน</span><span class="plus" aria-hidden="true">+</span></div>
+      <div class="card c3">
+        <div class="card-h"><span class="ttl">4. การสำรองและกู้คืน</span></div>
         <span class="teaser">Backup ขึ้นคลาวด์, Remote Wipe เมื่อเครื่องหาย</span>
-        <div class="more"><div class="more-in">เปลี่ยนเครื่องแล้วกู้แชตจาก iCloud หรือ Google Drive ได้</div></div>
+        <p class="open">เปลี่ยนเครื่องแล้วกู้แชตจาก iCloud หรือ Google Drive ได้</p>
       </div>
-      <div class="card c3" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><span class="ttl">5. การเรียกใช้</span><span class="plus" aria-hidden="true">+</span></div>
+      <div class="card c3">
+        <div class="card-h"><span class="ttl">5. การเรียกใช้</span></div>
         <span class="teaser">ค้นหา จัดหมวดหมู่ ทำดัชนีเพื่อดึงข้อมูลเร็ว</span>
-        <div class="more"><div class="more-in">ค้นหา “แมว” ใน Google Photos แล้วเจอทันที</div></div>
+        <p class="open">ค้นหา “แมว” ใน Google Photos แล้วเจอทันที</p>
       </div>
     </div>
   </div>
@@ -506,27 +509,27 @@ button:disabled{opacity:.4;cursor:default}
   <div class="wrap">
     <span class="tag">กรณีศึกษา</span>
     <h2>ทำไม Grab ถึงออกแบบแบบนี้</h2>
-    <p class="sub">คลิกการ์ดเพื่อดูรายละเอียดจากทีมวิศวกร</p>
+    <p class="sub">รายละเอียดจากทีมวิศวกร Grab อยู่บนการ์ดครบทุกข้อ</p>
     <div class="grid">
-      <div class="card c1" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><b>ภาษาและโครงข่ายบริการ</b><span class="plus" aria-hidden="true">+</span></div>
+      <div class="card c1">
+        <div class="card-h"><b>ภาษาและโครงข่ายบริการ</b></div>
         <span class="teaser">Go เป็นภาษาหลักหลังบ้าน · Service Mesh จาก Consul สู่ Istio</span>
-        <div class="more"><div class="more-in">Grab-Kit เป็นชุดเครื่องมือภายในที่ทีมใช้สร้างบริการเหล่านี้ให้คุยกันในรูปแบบเดียวกัน</div></div>
+        <p class="open">Grab-Kit เป็นชุดเครื่องมือภายในที่ทีมใช้สร้างบริการเหล่านี้ให้คุยกันในรูปแบบเดียวกัน</p>
       </div>
-      <div class="card c2" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><b>คิวเหตุการณ์ Kafka</b><span class="plus" aria-hidden="true">+</span></div>
+      <div class="card c2">
+        <div class="card-h"><b>คิวเหตุการณ์ Kafka</b></div>
         <span class="teaser">มากกว่า 300,000 ล้านเหตุการณ์ต่อสัปดาห์</span>
-        <div class="more"><div class="more-in">เหตุการณ์เช่น “ออเดอร์ใหม่” เข้าคิว บริการไหนตามไม่ทัน ข้อความยังรออยู่ในคิว</div></div>
+        <p class="open">เหตุการณ์เช่น “ออเดอร์ใหม่” เข้าคิว บริการไหนตามไม่ทัน ข้อความยังรออยู่ในคิว</p>
       </div>
-      <div class="card c1" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><b>แยกส่วนได้ ขยายเฉพาะจุด</b><span class="plus" aria-hidden="true">+</span></div>
+      <div class="card c1">
+        <div class="card-h"><b>แยกส่วนได้ ขยายเฉพาะจุด</b></div>
         <span class="teaser">บริการหนึ่งมีปัญหา ระบบอื่นยังทำงาน</span>
-        <div class="more"><div class="more-in">ช่วงมื้อเที่ยงคนสั่งพร้อมกัน ระบบขยายเฉพาะบริการจับคู่ไรเดอร์ โดยไม่ต้องขยายทั้งระบบ</div></div>
+        <p class="open">ช่วงมื้อเที่ยงคนสั่งพร้อมกัน ระบบขยายเฉพาะบริการจับคู่ไรเดอร์ โดยไม่ต้องขยายทั้งระบบ</p>
       </div>
-      <div class="card c3" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><b>มือถือเมื่อเน็ตไม่เสถียร</b><span class="plus" aria-hidden="true">+</span></div>
+      <div class="card c3">
+        <div class="card-h"><b>มือถือเมื่อเน็ตไม่เสถียร</b></div>
         <span class="teaser">เก็บในเครื่องก่อน แล้วซิงค์เมื่อออนไลน์</span>
-        <div class="more"><div class="more-in">ตะกร้าและที่อยู่ยังอยู่ เปิดแอปมาสั่งต่อได้ แม้สัญญาณหลุดชั่วคราว</div></div>
+        <p class="open">ตะกร้าและที่อยู่ยังอยู่ เปิดแอปมาสั่งต่อได้ แม้สัญญาณหลุดชั่วคราว</p>
       </div>
     </div>
     <p class="note">ชื่อบริการย่อยและลำดับ 6 ขั้นตอนเป็นแบบจำลองเพื่อการเรียน ไม่ใช่โครงสร้างภายในทั้งหมดของ Grab</p>
@@ -543,20 +546,20 @@ button:disabled{opacity:.4;cursor:default}
     <h2>สามส่วนทำงานด้วยกันทั้งออเดอร์</h2>
     <p class="sub">แอปกระจายต้องมีตัวกลางคุยกัน และข้อมูลบนมือถือต้องซิงค์ได้แม้เน็ตหลุด</p>
     <div class="grid">
-      <div class="card c1" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><span class="tag t1">1 แอปกระจาย</span><span class="plus" aria-hidden="true">+</span></div>
+      <div class="card c1">
+        <div class="card-h"><span class="tag t1">1 แอปกระจาย</span></div>
         <span class="teaser">แบ่งงานกันทำหลายเครื่อง</span>
-        <div class="more"><div class="more-in">ตอนสั่ง Grab บริการออเดอร์ ร้านอาหาร ชำระเงิน จับคู่ไรเดอร์ และแจ้งเตือน แยกกันทำงาน</div></div>
+        <p class="open">ตอนสั่ง Grab บริการออเดอร์ ร้านอาหาร ชำระเงิน จับคู่ไรเดอร์ และแจ้งเตือน แยกกันทำงาน</p>
       </div>
-      <div class="card c2" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><span class="tag t2">2 Middleware</span><span class="plus" aria-hidden="true">+</span></div>
+      <div class="card c2">
+        <div class="card-h"><span class="tag t2">2 Middleware</span></div>
         <span class="teaser">สะพานที่ทำให้ระบบต่างกันคุยกันได้</span>
-        <div class="more"><div class="more-in">API Gateway รับคำขอจากแอป Kafka ส่งเหตุการณ์ต่อไปยังบริการที่เกี่ยวข้อง</div></div>
+        <p class="open">API Gateway รับคำขอจากแอป Kafka ส่งเหตุการณ์ต่อไปยังบริการที่เกี่ยวข้อง</p>
       </div>
-      <div class="card c3" role="button" tabindex="0" aria-expanded="false">
-        <div class="card-h"><span class="tag t3">3 ข้อมูลบนมือถือ</span><span class="plus" aria-hidden="true">+</span></div>
+      <div class="card c3">
+        <div class="card-h"><span class="tag t3">3 ข้อมูลบนมือถือ</span></div>
         <span class="teaser">เป็นระเบียบ ปลอดภัย และเรียกใช้ได้</span>
-        <div class="more"><div class="more-in">ตะกร้า ที่อยู่ และประวัติออเดอร์ถูกเก็บในเครื่อง แล้วซิงค์สถานะล่าสุดกลับมาที่หน้าจอ</div></div>
+        <p class="open">ตะกร้า ที่อยู่ และประวัติออเดอร์ถูกเก็บในเครื่อง แล้วซิงค์สถานะล่าสุดกลับมาที่หน้าจอ</p>
       </div>
     </div>
     <p class="who">ขอบคุณครับ · <b>นายจักรพันธ์ ชินโสภา</b><br>เสนอ <b>อาจารย์ชญานิตย์ ภาสว่าง</b> · วิทยาลัยอาชีวศึกษาขอนแก่น</p>
